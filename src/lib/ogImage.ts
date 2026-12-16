@@ -463,111 +463,125 @@ export async function renderDetailOgImage({
     type: "div",
     props: {
       style: {
-        width: "100%",
-        height: "100%",
+        width: OG_WIDTH,
+        height: OG_HEIGHT,
         display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between",
-        padding: "56px 64px",
+        alignItems: "center",
+        justifyContent: "center",
         backgroundImage: "linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #172554 100%)",
         color: "#ffffff",
         fontFamily: "Noto Sans JP",
       },
-      children: [
-        // Top header bar: category badge + date/meta
-        {
-          type: "div",
-          props: {
-            style: {
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-            },
-            children: headerChildren,
+      children: {
+        type: "div",
+        props: {
+          style: {
+            width: OG_WIDTH - 128,
+            height: OG_HEIGHT - 112,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
           },
-        },
-        // Main content: title + description + tags
-        {
-          type: "div",
-          props: {
-            style: {
-              display: "flex",
-              flexDirection: "column",
-              gap: 20,
-            },
-            children: bodyChildren,
-          },
-        },
-        // Footer bar: profile + site domain
-        {
-          type: "div",
-          props: {
-            style: {
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              borderTop: "1px solid rgba(148, 163, 184, 0.25)",
-              paddingTop: 24,
-            },
-            children: [
-              {
-                type: "div",
-                props: {
-                  style: {
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 16,
-                  },
-                  children: [
-                    {
-                      type: "div",
-                      props: {
-                        style: {
-                          width: 48,
-                          height: 48,
-                          borderRadius: "50%",
-                          backgroundImage: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          color: "#ffffff",
-                          fontSize: 22,
-                          fontWeight: 700,
-                        },
-                        children: PROFILE.avatarInitial,
-                      },
-                    },
-                    {
-                      type: "div",
-                      props: {
-                        style: {
-                          display: "flex",
-                          fontSize: 24,
-                          fontWeight: 700,
-                          color: "#f1f5f9",
-                        },
-                        children: PROFILE.name,
-                      },
-                    },
-                  ],
+          children: [
+            // Top header bar: category badge + date/meta
+            {
+              type: "div",
+              props: {
+                style: {
+                  width: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
                 },
+                children: headerChildren,
               },
-              {
-                type: "div",
-                props: {
-                  style: {
-                    display: "flex",
-                    fontSize: 20,
-                    fontWeight: 400,
-                    color: "#94a3b8",
-                  },
-                  children: PROFILE.siteDomain,
+            },
+            // Main content: title + description + tags
+            {
+              type: "div",
+              props: {
+                style: {
+                  width: "100%",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 20,
                 },
+                children: bodyChildren,
               },
-            ],
-          },
+            },
+            // Footer bar: profile + site domain
+            {
+              type: "div",
+              props: {
+                style: {
+                  width: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  borderTop: "1px solid rgba(148, 163, 184, 0.25)",
+                  paddingTop: 24,
+                },
+                children: [
+                  {
+                    type: "div",
+                    props: {
+                      style: {
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 16,
+                      },
+                      children: [
+                        {
+                          type: "div",
+                          props: {
+                            style: {
+                              width: 48,
+                              height: 48,
+                              borderRadius: "50%",
+                              backgroundImage: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              color: "#ffffff",
+                              fontSize: 22,
+                              fontWeight: 700,
+                            },
+                            children: PROFILE.avatarInitial,
+                          },
+                        },
+                        {
+                          type: "div",
+                          props: {
+                            style: {
+                              display: "flex",
+                              fontSize: 24,
+                              fontWeight: 700,
+                              color: "#f1f5f9",
+                            },
+                            children: PROFILE.name,
+                          },
+                        },
+                      ],
+                    },
+                  },
+                  {
+                    type: "div",
+                    props: {
+                      style: {
+                        display: "flex",
+                        fontSize: 20,
+                        fontWeight: 400,
+                        color: "#94a3b8",
+                      },
+                      children: PROFILE.siteDomain,
+                    },
+                  },
+                ],
+              },
+            },
+          ],
         },
-      ],
+      },
     },
   };
 
