@@ -2,6 +2,7 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "portfolio-site",
   "compatibility_date": "2026-12-10",
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     "html_handling": "drop-trailing-slash",
@@ -13,4 +14,5 @@
       "custom_domain": true,
     },
   ],
+  "previews": {},
 }
