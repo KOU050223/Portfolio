@@ -1,0 +1,190 @@
+---
+import { Funnel, X, ArrowRight, Calendar, MapPin } from "@lucide/astro";
+import Button from "@/components/ui/Button.astro";
+import { buttonVariants } from "@/components/ui/button";
+import type { Career } from "@/types";
+import { splitTags } from "@/lib/utils";
+
+interface Props {
+  career: Career[];
+}
+
+const { career } = Astro.props;
+
+const tagSet = new Set<string>();
+for (const item of career) {
+  if (item.type) {
+    for (const tag of splitTags(item.type)) {
+      tagSet.add(tag);
+    }
+  }
+}
+const allTags = ["すべて", ...Array.from(tagSet).toSorted()];
+
+const activeClasses = buttonVariants({ variant: "default", size: "sm" }) + " text-xs";
+const inactiveClasses = buttonVariants({ variant: "outline", size: "sm" }) + " text-xs";
+---
+
+<div
+  data-career-filter-root
+  data-active-class={activeClasses}
+  data-inactive-class={inactiveClasses}
+>
+  <!-- フィルター -->
+  <div class="mb-6">
+    <div class="flex items-center gap-2 mb-3">
+      <Funnel class="w-4 h-4 text-gray-600 dark:text-gray-300" />
+      <span class="text-sm font-medium text-gray-600 dark:text-gray-300">
+        カテゴリで絞り込み:
+      </span>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      {
+        allTags.map((tag) => (
+          <Button
+            variant={tag === "すべて" ? "default" : "outline"}
+            size="sm"
+            class="text-xs"
+            data-filter-btn={tag}
+            aria-pressed={tag === "すべて" ? "true" : "false"}
+          >
+            <span>{tag}</span>
+            {tag !== "すべて" && <X class="w-3 h-3 ml-1 hidden" data-filter-clear-icon />}
+          </Button>
+        ))
+      }
+    </div>
+    <div data-filter-status class="hidden mt-3 text-sm text-gray-600 dark:text-gray-300"></div>
+  </div>
+
+  <!-- キャリア一覧 -->
+  <div class="space-y-6">
+    {
+      career.map((item) => {
+        const displayDate = item.endDate ? `${item.date} 〜 ${item.endDate}` : item.date;
+        const tags = item.type ? splitTags(item.type) : [];
+
+        return (
+          <a
+            href={`/career/${item.id}`}
+            data-career-item
+            data-career-tags={JSON.stringify(tags)}
+            class="block bg-white dark:bg-gray-900 rounded-xl shadow-lg p-6 hover:shadow-xl transition-all hover:scale-[1.01] group"
+          >
+            <div class="flex flex-col md:flex-row gap-4">
+              <div class="md:w-32 flex-shrink-0">
+                <div class="flex items-start space-x-2 text-sm font-semibold text-blue-600 dark:text-blue-400">
+                  <Calendar class="w-4 h-4 mt-0.5" />
+                  <span>{displayDate}</span>
+                </div>
+                {item.location && (
+                  <div class="flex items-start space-x-2 text-xs text-gray-500 dark:text-gray-400 mt-2">
+                    <MapPin class="w-3 h-3 mt-0.5" />
+                    <span>{item.location}</span>
+                  </div>
+                )}
+              </div>
+              <div class="flex-1">
+                <div class="flex items-start justify-between">
+                  <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                    {item.title}
+                  </h3>
+                  <ArrowRight class="w-5 h-5 text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors flex-shrink-0 ml-2" />
+                </div>
+                <p class="text-gray-600 dark:text-gray-300 text-sm mb-3 leading-relaxed line-clamp-2">
+                  {item.description}
+                </p>
+                <div class="flex flex-wrap gap-2">
+                  {tags.map((tag) => (
+                    <span class="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 text-xs rounded">
+                      {tag}
+                    </span>
+                  ))}
+                  {item.skills.length > 0 && (
+                    <>
+                      {item.skills.slice(0, 3).map((skill) => (
+                        <span class="px-2 py-1 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 text-xs rounded">
+                          {skill}
+                        </span>
+                      ))}
+                      {item.skills.length > 3 && (
+                        <span class="px-2 py-1 text-gray-500 dark:text-gray-400 text-xs">
+                          +{item.skills.length - 3}
+                        </span>
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          </a>
+        );
+      })
+    }
+    <div data-filter-empty class="hidden text-center text-gray-600 dark:text-gray-300 py-8"></div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-career-filter-root]").forEach((root) => {
+    const activeClass = root.dataset.activeClass || "";
+    const inactiveClass = root.dataset.inactiveClass || "";
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-filter-btn]"));
+    const items = Array.from(root.querySelectorAll<HTMLElement>("[data-career-item]"));
+    const statusEl = root.querySelector<HTMLElement>("[data-filter-status]");
+    const emptyEl = root.querySelector<HTMLElement>("[data-filter-empty]");
+
+    let selected = "すべて";
+
+    const applyFilter = (nextFilter: string) => {
+      selected = nextFilter;
+
+      buttons.forEach((btn) => {
+        const tag = btn.dataset.filterBtn || "";
+        const isSelected = tag === selected;
+        btn.className = isSelected ? activeClass : inactiveClass;
+        btn.setAttribute("aria-pressed", String(isSelected));
+        const clearIcon = btn.querySelector("[data-filter-clear-icon]");
+        clearIcon?.classList.toggle("hidden", !(isSelected && tag !== "すべて"));
+      });
+
+      let visibleCount = 0;
+      items.forEach((item) => {
+        let tags: string[] = [];
+        try {
+          tags = JSON.parse(item.dataset.careerTags || "[]");
+        } catch {
+          tags = [];
+        }
+        const match = selected === "すべて" || tags.includes(selected);
+        item.classList.toggle("hidden", !match);
+        if (match) visibleCount += 1;
+      });
+
+      if (statusEl) {
+        if (selected === "すべて") {
+          statusEl.classList.add("hidden");
+        } else {
+          statusEl.textContent = `「${selected}」で絞り込み中 (${visibleCount}件)`;
+          statusEl.classList.remove("hidden");
+        }
+      }
+
+      if (emptyEl) {
+        if (visibleCount === 0) {
+          emptyEl.textContent = `「${selected}」に該当するキャリアが見つかりませんでした。`;
+          emptyEl.classList.remove("hidden");
+        } else {
+          emptyEl.classList.add("hidden");
+        }
+      }
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tag = btn.dataset.filterBtn || "すべて";
+        applyFilter(tag === selected && tag !== "すべて" ? "すべて" : tag);
+      });
+    });
+  });
+</script>

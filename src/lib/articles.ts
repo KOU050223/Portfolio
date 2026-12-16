@@ -270,23 +270,43 @@ export function parseArticles(xml: string, source: ArticleSource): Article[] {
 }
 
 async function fetchFeed(url: string): Promise<Response> {
-  return fetch(url, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(5000) });
+  return fetch(url, { signal: AbortSignal.timeout(5000) });
+}
+
+let defaultArticleGroupsPromise: Promise<Article[][]> | null = null;
+
+export function clearArticlesCache(): void {
+  defaultArticleGroupsPromise = null;
 }
 
 async function fetchArticleGroups(
   sources: ArticleSource[],
   fetcher: Fetcher,
 ): Promise<Article[][]> {
-  const results = await Promise.allSettled(
-    sources.map(async (source) => {
-      const response = await fetcher(source.feedUrl);
-      if (!response.ok) return [];
-      const articles = parseArticles(await response.text(), source);
-      return source.enrich ? source.enrich(articles, fetcher, source) : articles;
-    }),
-  );
+  const isDefault = sources === ARTICLE_SOURCES && fetcher === fetchFeed;
+  if (isDefault && defaultArticleGroupsPromise) {
+    return defaultArticleGroupsPromise;
+  }
 
-  return results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
+  const run = async () => {
+    const results = await Promise.allSettled(
+      sources.map(async (source) => {
+        const response = await fetcher(source.feedUrl);
+        if (!response.ok) return [];
+        const articles = parseArticles(await response.text(), source);
+        return source.enrich ? source.enrich(articles, fetcher, source) : articles;
+      }),
+    );
+
+    return results.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
+  };
+
+  if (isDefault) {
+    defaultArticleGroupsPromise = run();
+    return defaultArticleGroupsPromise;
+  }
+
+  return run();
 }
 
 export async function getLatestArticles(

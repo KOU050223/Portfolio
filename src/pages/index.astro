@@ -1,0 +1,337 @@
+---
+import {
+  ArrowRight,
+  Code,
+  Briefcase,
+  Newspaper,
+  Settings,
+  Gamepad2,
+  GraduationCap,
+  Star,
+  Eye,
+} from "@lucide/astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Button from "@/components/ui/Button.astro";
+import ArticlesSection from "@/components/ArticlesSection.astro";
+import { getProjects, getCareer } from "@/lib/notion";
+import { getLatestArticles } from "@/lib/articles";
+import { splitTags } from "@/lib/utils";
+import { createPageMetadata } from "@/lib/metadata";
+import { PROFILE } from "@/lib/profile";
+import { skillCategories, getLevelPercentage, getSkillColor } from "@/data/skills";
+
+const quickLinks = [
+  {
+    href: "/production",
+    icon: Code,
+    label: "作品一覧",
+    description: "制作したプロジェクト",
+  },
+  {
+    href: "/career",
+    icon: Briefcase,
+    label: "キャリア",
+    description: "学習履歴と経験・実績",
+  },
+  {
+    href: "/articles",
+    icon: Newspaper,
+    label: "記事",
+    description: "執筆したブログ記事",
+  },
+  {
+    href: "/skill",
+    icon: Settings,
+    label: "技術スタック",
+    description: "技術とスキルレベル",
+  },
+  {
+    href: "/hobby",
+    icon: Gamepad2,
+    label: "趣味",
+    description: "プログラミング以外の趣味",
+  },
+];
+
+const [projects, career, articles] = await Promise.all([
+  getProjects(),
+  getCareer(),
+  getLatestArticles(),
+]);
+
+const latestProjects = projects.slice(0, 3);
+const latestCareer = career.slice(0, 3);
+
+const allSkills = skillCategories.flatMap((category) => category.skills);
+const seen = new Set<string>();
+const mainSkills = allSkills
+  .filter((skill) => {
+    if (seen.has(skill.name) || skill.level === "初級") return false;
+    seen.add(skill.name);
+    return true;
+  })
+  .slice(0, 6)
+  .map((skill) => ({
+    name: skill.name,
+    level: getLevelPercentage(skill.level),
+    color: getSkillColor(skill.name),
+    icons: skill.icons,
+  }));
+
+const totalSkillsCount = new Set(allSkills.map((skill) => skill.name)).size;
+
+const metadata = createPageMetadata({
+  path: "/",
+  description: PROFILE.description,
+  twitterDescription: PROFILE.shortDescription,
+});
+---
+
+<BaseLayout metadata={metadata}>
+  <div class="container mx-auto px-4 py-8 max-w-7xl">
+    <!-- ヒーローセクション -->
+    <section class="bg-white dark:bg-gray-900 rounded-xl shadow-lg p-8 mb-12">
+      <div class="flex flex-col md:flex-row items-center gap-8">
+        <div class="w-48 h-48 md:w-64 md:h-64 rounded-full overflow-hidden shadow-lg">
+          <img
+            src="https://pbs.twimg.com/profile_images/1899830477785075712/LxVQunEl_400x400.jpg"
+            alt="プロフィール画像"
+            width="256"
+            height="256"
+            fetchpriority="high"
+            class="w-full h-full object-cover"
+          />
+        </div>
+        <div class="flex-1 text-center md:text-left">
+          <h1 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+            魚住 紘平 | ウオミー | KOU
+          </h1>
+          <p class="text-xl font-semibold text-blue-600 dark:text-blue-400 mb-4">
+            Software Engineer
+          </p>
+          <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
+            福岡工業大学情報工学科在籍（27卒）
+            <br />
+            フルスタック開発者として、新しい技術への挑戦と学習を通じて価値のあるプロダクトを創造
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+            <Button href="/production" size="lg" class="flex items-center space-x-2">
+              <span>作品を見る</span>
+              <ArrowRight class="w-4 h-4" />
+            </Button>
+            <Button
+              href="https://github.com/KOU050223"
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="outline"
+              size="lg"
+              class="flex items-center space-x-2"
+            >
+              <span>GitHub</span>
+            </Button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 統計情報 -->
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
+      <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-xl text-center">
+        <Code class="w-8 h-8 text-blue-600 dark:text-blue-400 mx-auto mb-3" />
+        <div class="text-2xl font-bold text-gray-900 dark:text-white">
+          {projects.length}+
+        </div>
+        <div class="text-sm text-gray-600 dark:text-gray-300">プロジェクト</div>
+      </div>
+      <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-xl text-center">
+        <Briefcase class="w-8 h-8 text-blue-600 dark:text-blue-400 mx-auto mb-3" />
+        <div class="text-2xl font-bold text-gray-900 dark:text-white">{career.length}+</div>
+        <div class="text-sm text-gray-600 dark:text-gray-300">経験・実績</div>
+      </div>
+      <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-xl text-center">
+        <GraduationCap class="w-8 h-8 text-blue-600 dark:text-blue-400 mx-auto mb-3" />
+        <div class="text-2xl font-bold text-gray-900 dark:text-white">1.5年</div>
+        <div class="text-sm text-gray-600 dark:text-gray-300">学習期間</div>
+      </div>
+      <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-xl text-center">
+        <Star class="w-8 h-8 text-blue-600 dark:text-blue-400 mx-auto mb-3" />
+        <div class="text-2xl font-bold text-gray-900 dark:text-white">
+          {totalSkillsCount}+
+        </div>
+        <div class="text-sm text-gray-600 dark:text-gray-300">技術スタック</div>
+      </div>
+    </section>
+
+    <!-- 自己紹介セクション -->
+    <section class="bg-white dark:bg-gray-900 rounded-xl shadow-lg p-8 mb-12">
+      <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6 text-center">
+        <Eye class="inline w-6 h-6 mr-3 text-blue-600 dark:text-blue-400" />
+        About Me
+      </h2>
+      <div class="space-y-6">
+        <p class="text-lg text-gray-600 dark:text-gray-300 text-center leading-relaxed">
+          はじめまして！福岡工業大学の情報工学科に在籍している魚住 紘平です。
+          27卒で、大学2年生の頃から本格的にプログラミングで制作活動を始めました。
+        </p>
+        <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
+          新しい技術を学ぶことが好きで、常に自己成長を目指しています。
+          様々な技術に触れるためフルスタックに開発することが多いですが、
+          特にバックエンドの開発を行うことが多いです。
+          チーム開発の経験も積んでおり、効率的な開発プロセスと品質の高いコードを心がけています。
+        </p>
+      </div>
+    </section>
+
+    <!-- 技術スタック概要 -->
+    <section class="bg-white dark:bg-gray-900 rounded-xl shadow-lg p-8 mb-12">
+      <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-8 text-center">
+        <Star class="inline w-6 h-6 mr-3 text-blue-600 dark:text-blue-400" />
+        技術スタック
+      </h2>
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+        {
+          mainSkills.map((skill) => (
+            <div class="flex flex-col items-center text-center space-y-3">
+              <div class="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                <img
+                  src={`https://skillicons.dev/icons?i=${skill.icons}`}
+                  alt={skill.name}
+                  width="40"
+                  height="40"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div class="space-y-1">
+                <p class="font-medium text-gray-900 dark:text-white text-sm">{skill.name}</p>
+                <span class="inline-block px-2 py-1 rounded text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200">
+                  {skill.level === 75 ? "中級" : "上級"}
+                </span>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+      <div class="flex justify-center mt-8">
+        <Button href="/skill" variant="outline" size="default" class="flex items-center space-x-2">
+          <span>すべてのスキルを見る</span>
+          <ArrowRight class="w-4 h-4" />
+        </Button>
+      </div>
+    </section>
+
+    <!-- 最新プロジェクト -->
+    <section class="bg-white dark:bg-gray-900 rounded-xl shadow-lg p-8 mb-12">
+      <div class="flex justify-between items-center mb-8">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
+          <Code class="inline w-6 h-6 mr-3 text-blue-600 dark:text-blue-400" />
+          最新プロジェクト
+        </h2>
+        <Button href="/production" variant="outline" size="sm" class="flex items-center space-x-2">
+          <span>すべて見る</span>
+          <ArrowRight class="w-4 h-4" />
+        </Button>
+      </div>
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {
+          latestProjects.map((project) => (
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-6 hover:shadow-lg transition-shadow">
+              <div class="space-y-3">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white line-clamp-1">
+                  {project.title}
+                </h3>
+                <p class="text-sm text-gray-600 dark:text-gray-300 line-clamp-2">
+                  {project.description}
+                </p>
+                <div class="flex flex-wrap gap-2">
+                  {project.skills.slice(0, 3).map((skill) => (
+                    <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 text-xs rounded">
+                      {skill}
+                    </span>
+                  ))}
+                  {project.skills.length > 3 && (
+                    <span class="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs rounded">
+                      +{project.skills.length - 3}
+                    </span>
+                  )}
+                </div>
+                <p class="text-xs text-gray-500 dark:text-gray-400">{project.date}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <ArticlesSection articles={articles} />
+
+    <!-- 最新キャリア -->
+    <section class="bg-white dark:bg-gray-900 rounded-xl shadow-lg p-8 mb-12">
+      <div class="flex justify-between items-center mb-8">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
+          <Briefcase class="inline w-6 h-6 mr-3 text-blue-600 dark:text-blue-400" />
+          最新の経験・実績
+        </h2>
+        <Button href="/career" variant="outline" size="sm" class="flex items-center space-x-2">
+          <span>すべて見る</span>
+          <ArrowRight class="w-4 h-4" />
+        </Button>
+      </div>
+      <div class="space-y-4">
+        {
+          latestCareer.map((item) => (
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-6">
+              <div class="flex flex-col md:flex-row gap-4">
+                <div class="md:w-24 flex-shrink-0">
+                  <span class="text-sm font-semibold text-blue-600 dark:text-blue-400">
+                    {item.date}
+                  </span>
+                </div>
+                <div class="flex-1">
+                  <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                    {item.title}
+                  </h3>
+                  <p class="text-sm text-gray-600 dark:text-gray-300 mb-2">{item.description}</p>
+                  {item.type && (
+                    <div class="flex flex-wrap gap-1">
+                      {splitTags(item.type).map((tag) => (
+                        <span class="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 text-xs rounded">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- クイックナビゲーション -->
+    <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+      {
+        quickLinks.map((link) => {
+          const Icon = link.icon;
+          return (
+            <a href={link.href} class="group">
+              <div class="h-full bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm p-5 hover:shadow-lg hover:-translate-y-0.5 hover:border-blue-400 dark:hover:border-blue-500 transition-all duration-200">
+                <div class="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center mb-3">
+                  <Icon class="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                </div>
+                <h3 class="flex items-center justify-between text-base font-semibold text-gray-900 dark:text-white mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                  {link.label}
+                  <ArrowRight class="w-4 h-4 text-gray-300 dark:text-gray-600 group-hover:text-blue-600 dark:group-hover:text-blue-400 group-hover:translate-x-0.5 transition-all" />
+                </h3>
+                <p class="text-gray-500 dark:text-gray-400 text-xs leading-relaxed">
+                  {link.description}
+                </p>
+              </div>
+            </a>
+          );
+        })
+      }
+    </section>
+  </div>
+</BaseLayout>

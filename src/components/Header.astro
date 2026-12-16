@@ -1,0 +1,138 @@
+---
+import { House, Code, Briefcase, Newspaper, Settings, Gamepad2, Menu, X } from "@lucide/astro";
+import Button from "@/components/ui/Button.astro";
+import { isActiveRoute } from "@/lib/utils";
+
+const navigationItems = [
+  { name: "ホーム", path: "/", icon: House },
+  { name: "作品一覧", path: "/production", icon: Code },
+  { name: "キャリア", path: "/career", icon: Briefcase },
+  { name: "記事", path: "/articles", icon: Newspaper },
+  { name: "技術スタック", path: "/skill", icon: Settings },
+  { name: "趣味", path: "/hobby", icon: Gamepad2 },
+];
+
+const pathname = Astro.url.pathname;
+---
+
+<header
+  class="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-200 dark:bg-gray-900/80 dark:border-gray-700"
+>
+  <div class="max-w-7xl mx-auto h-16 md:h-20">
+    <div class="flex items-center justify-between h-full px-4 md:px-6">
+      <!-- ロゴ・ブランド名 -->
+      <a
+        href="/"
+        class="flex items-center space-x-2 md:space-x-3 hover:opacity-80 transition-opacity"
+      >
+        <div class="w-8 h-8 md:w-10 md:h-10 rounded-md bg-white flex items-center justify-center">
+          <img
+            src="/tinkani.png"
+            alt="KOU Portfolio Logo"
+            width="40"
+            height="40"
+            class="w-full h-full object-contain rounded-md"
+          />
+        </div>
+        <div class="hidden sm:block">
+          <span class="text-lg md:text-xl font-bold text-blue-600 dark:text-blue-400">
+            KOU Portfolio
+          </span>
+        </div>
+        <div class="block sm:hidden">
+          <span class="text-lg font-bold text-blue-600 dark:text-blue-400">KOU</span>
+        </div>
+      </a>
+
+      <!-- デスクトップナビゲーション -->
+      <nav class="hidden md:flex items-center space-x-1" aria-label="メインナビゲーション">
+        {
+          navigationItems.map((item) => {
+            const Icon = item.icon;
+            const active = isActiveRoute(pathname, item.path);
+            return (
+              <Button
+                href={item.path}
+                variant={active ? "default" : "ghost"}
+                size="sm"
+                class="h-9 flex items-center space-x-2"
+                aria-current={active ? "page" : undefined}
+              >
+                <Icon class="w-4 h-4" />
+                <span>{item.name}</span>
+              </Button>
+            );
+          })
+        }
+      </nav>
+
+      <!-- モバイルメニューボタン -->
+      <Button
+        id="mobile-menu-toggle"
+        variant="default"
+        size="sm"
+        class="md:hidden flex items-center space-x-2"
+        aria-expanded="false"
+        aria-controls="mobile-nav-panel"
+      >
+        <Menu class="w-4 h-4" data-menu-open-icon />
+        <X class="w-4 h-4 hidden" data-menu-close-icon />
+        <span data-menu-label>メニュー</span>
+      </Button>
+    </div>
+
+    <!-- モバイルナビゲーション -->
+    <div
+      id="mobile-nav-panel"
+      class="hidden md:hidden bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-t border-gray-200 dark:border-gray-700"
+    >
+      <nav class="flex flex-col p-4 space-y-2" aria-label="モバイルナビゲーション">
+        {
+          navigationItems.map((item) => {
+            const Icon = item.icon;
+            const active = isActiveRoute(pathname, item.path);
+            return (
+              <Button
+                href={item.path}
+                variant={active ? "default" : "ghost"}
+                size="default"
+                class="justify-start h-12 flex items-center space-x-3"
+                data-mobile-nav-link
+                aria-current={active ? "page" : undefined}
+              >
+                <Icon class="w-5 h-5" />
+                <span>{item.name}</span>
+              </Button>
+            );
+          })
+        }
+      </nav>
+    </div>
+  </div>
+</header>
+
+<script>
+  const toggleBtn = document.getElementById("mobile-menu-toggle");
+  const panel = document.getElementById("mobile-nav-panel");
+  const openIcon = toggleBtn?.querySelector("[data-menu-open-icon]");
+  const closeIcon = toggleBtn?.querySelector("[data-menu-close-icon]");
+  const label = toggleBtn?.querySelector("[data-menu-label]");
+
+  const setOpen = (open: boolean) => {
+    if (!toggleBtn || !panel) return;
+    panel.classList.toggle("hidden", !open);
+    toggleBtn.setAttribute("aria-expanded", String(open));
+    openIcon?.classList.toggle("hidden", open);
+    closeIcon?.classList.toggle("hidden", !open);
+    if (label) label.textContent = open ? "閉じる" : "メニュー";
+  };
+
+  toggleBtn?.addEventListener("click", () => {
+    const isOpen = toggleBtn.getAttribute("aria-expanded") === "true";
+    setOpen(!isOpen);
+  });
+
+  panel?.querySelectorAll("[data-mobile-nav-link]").forEach((link) => {
+    link.addEventListener("click", () => setOpen(false));
+  });
+</script>

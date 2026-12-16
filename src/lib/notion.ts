@@ -164,11 +164,29 @@ async function _getCareer(): Promise<Career[]> {
   }
 }
 
-// --- キャッシュ付きエクスポート ---
+// --- ビルド内インメモリキャッシュ付きエクスポート ---
 
-// TODO: デバッグ中のためキャッシュ無効化中
-export const getProjects = _getProjects;
-export const getCareer = _getCareer;
+let projectsPromise: Promise<Project[]> | null = null;
+let careerPromise: Promise<Career[]> | null = null;
+
+export function clearNotionCache(): void {
+  projectsPromise = null;
+  careerPromise = null;
+}
+
+export async function getProjects(): Promise<Project[]> {
+  if (!projectsPromise) {
+    projectsPromise = _getProjects();
+  }
+  return projectsPromise;
+}
+
+export async function getCareer(): Promise<Career[]> {
+  if (!careerPromise) {
+    careerPromise = _getCareer();
+  }
+  return careerPromise;
+}
 
 export async function getProjectById(id: string): Promise<Project | null> {
   return (await getProjects()).find((p) => p.id === id) ?? null;

@@ -1,8 +1,8 @@
-name: CI/CD Pipeline
+name: CI Pipeline
 
 on:
   push:
-    branches: [main, develop]
+    branches: [develop]
   pull_request:
     branches: [main, develop]
 
@@ -34,8 +34,8 @@ jobs:
       - name: Check formatting with oxfmt
         run: npm run format:check
 
-      - name: Run TypeScript type check
-        run: npx tsc --noEmit
+      - name: Run type check
+        run: npm run typecheck
 
       - name: Run unit tests
         run: npm run test:run
@@ -44,43 +44,24 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npm run build
         env:
-          NEXT_PUBLIC_APP_ENV: production
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build application (push)
         if: github.event_name != 'pull_request'
         run: npm run build
         env:
-          NEXT_PUBLIC_APP_ENV: production
           NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
           NOTION_PROJECTS_DATA_SOURCE_ID: ${{ secrets.NOTION_PROJECTS_DATA_SOURCE_ID }}
           NOTION_CAREER_DATA_SOURCE_ID: ${{ secrets.NOTION_CAREER_DATA_SOURCE_ID }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Validate Wrangler packaging
+        run: npx wrangler deploy --dry-run
 
       - name: Upload build artifacts
         if: matrix.node-version == 24
         uses: actions/upload-artifact@v5
         with:
           name: build-files
-          path: |
-            .next/
-            out/
+          path: dist/
           retention-days: 7
-
-  # ビルド成功時の通知（オプション）
-  notify-success:
-    needs: test-and-build
-    runs-on: ubuntu-latest
-    if: success()
-
-    steps:
-      - name: Notify build success
-        run: echo "Build and tests passed successfully!"
-
-  # ビルド失敗時の通知（オプション）
-  notify-failure:
-    needs: test-and-build
-    runs-on: ubuntu-latest
-    if: failure()
-
-    steps:
-      - name: Notify build failure
-        run: echo "Build or tests failed!"

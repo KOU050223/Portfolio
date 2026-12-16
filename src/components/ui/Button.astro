@@ -1,0 +1,37 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { cn } from "@/lib/utils";
+import { buttonVariants, type ButtonVariantProps } from "./button";
+
+interface Props extends HTMLAttributes<"button">, ButtonVariantProps {
+  href?: string;
+  target?: string;
+  rel?: string;
+  type?: "button" | "submit" | "reset";
+}
+
+const {
+  href,
+  target,
+  rel,
+  variant = "default",
+  size = "default",
+  class: className,
+  type = "button",
+  ...rest
+} = Astro.props;
+
+const classes = cn(buttonVariants({ variant, size }), className);
+---
+
+{
+  href ? (
+    <a href={href} target={target} rel={rel} class={classes} {...rest}>
+      <slot />
+    </a>
+  ) : (
+    <button type={type} class={classes} {...rest}>
+      <slot />
+    </button>
+  )
+}

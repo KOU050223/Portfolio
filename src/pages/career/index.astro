@@ -1,0 +1,39 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import CareerList from "@/components/CareerList.astro";
+import { getCareer } from "@/lib/notion";
+import { createPageMetadata } from "@/lib/metadata";
+
+const career = await getCareer();
+
+const metadata = createPageMetadata({
+  path: "/career",
+  title: "キャリア",
+  description:
+    "魚住 紘平の学習履歴、開発経験、受賞歴、参加イベントなどのキャリア・実績一覧。プログラミング学習から実務経験までの成長過程を紹介。",
+  keywords: [
+    "キャリア",
+    "経歴",
+    "学習履歴",
+    "実績",
+    "経験",
+    "受賞",
+    "イベント参加",
+    "開発経験",
+    "魚住紘平",
+    "エンジニア",
+  ],
+  twitterDescription: "魚住 紘平の学習履歴、開発経験、受賞歴などのキャリア・実績一覧。",
+});
+---
+
+<BaseLayout metadata={metadata}>
+  <div class="container mx-auto px-4 py-8 max-w-4xl">
+    <div class="mb-8">
+      <h1 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">キャリア</h1>
+      <p class="text-gray-600 dark:text-gray-300 mb-6">学習履歴と経験・実績をご紹介します。</p>
+    </div>
+
+    <CareerList career={career} />
+  </div>
+</BaseLayout>

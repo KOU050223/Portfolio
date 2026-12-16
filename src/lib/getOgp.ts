@@ -1,6 +1,6 @@
 import { isIP } from "node:net";
 import ogs from "open-graph-scraper";
-import { unstable_cache } from "next/cache";
+import type { OgObject } from "open-graph-scraper/types";
 
 /**
  * SSRF対策: URLがプライベートIPアドレスやローカルホストを指していないか検証する
@@ -32,7 +32,7 @@ export function isValidUrl(url: string): boolean {
       return false;
     }
 
-    // Vercel環境の内部ホスト名をブロック
+    // クラウド環境の内部ホスト名をブロック
     if (host.endsWith(".internal")) {
       return false;
     }
@@ -57,53 +57,56 @@ export function isValidUrl(url: string): boolean {
   }
 }
 
-// Next.jsのunstable_cacheを使用してOGP取得結果をキャッシュする関数
-const getOgpWithCache = unstable_cache(
-  async (url: string) => {
-    if (!isValidUrl(url)) {
-      console.error(`[OGP Fetch] Invalid or disallowed URL: ${url}`);
-      return null;
-    }
+// ビルド内の重複リクエストを避けるインメモリキャッシュ
+const ogpCache = new Map<string, Promise<OgObject | null>>();
 
-    console.log(`[OGP Fetch] Fetching OGP for: ${url}`);
-    try {
-      const { result } = await ogs({
-        url,
-        timeout: 5000, // 5秒のタイムアウト
-        fetchOptions: {
-          headers: {
-            // 一部のサイトで403エラーを回避するためにUser-Agentを設定
-            "user-agent":
-              "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
-          },
+async function fetchOgp(url: string): Promise<OgObject | null> {
+  if (!isValidUrl(url)) {
+    console.error(`[OGP Fetch] Invalid or disallowed URL: ${url}`);
+    return null;
+  }
+
+  try {
+    const { result } = await ogs({
+      url,
+      timeout: 5000, // 5秒のタイムアウト
+      fetchOptions: {
+        headers: {
+          // 一部のサイトで403エラーを回避するためにUser-Agentを設定
+          "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
         },
-      });
+      },
+    });
 
-      if (result.success) {
-        return result;
-      }
-      return null;
-    } catch (error: unknown) {
-      console.error(`[OGP Fetch] Error fetching OGP for ${url}:`, {
-        message: error instanceof Error ? error.message : "Unknown error",
-        result: error && typeof error === "object" && "result" in error ? error.result : undefined,
-      });
-      return null;
+    if (result.success) {
+      return result;
     }
-  },
-  ["ogp-data"], // キャッシュキーのプレフィックス
-  {
-    revalidate: 3600 * 24, // 24時間キャッシュを保持
-  },
-);
+    return null;
+  } catch (error: unknown) {
+    console.error(`[OGP Fetch] Error fetching OGP for ${url}:`, {
+      message: error instanceof Error ? error.message : "Unknown error",
+      result: error && typeof error === "object" && "result" in error ? error.result : undefined,
+    });
+    return null;
+  }
+}
 
-export async function getOgp(url: string) {
-  return getOgpWithCache(url);
+export function clearOgpCache(): void {
+  ogpCache.clear();
+}
+
+export async function getOgp(url: string): Promise<OgObject | null> {
+  const cached = ogpCache.get(url);
+  if (cached) return cached;
+
+  const promise = fetchOgp(url);
+  ogpCache.set(url, promise);
+  return promise;
 }
 
 export async function getOgpImage(url: string): Promise<string | null> {
   try {
-    const ogp = await getOgpWithCache(url);
+    const ogp = await getOgp(url);
     if (ogp?.ogImage && ogp.ogImage.length > 0) {
       // ogImage[0]がオブジェクトか文字列かを判定
       const image = ogp.ogImage[0];
