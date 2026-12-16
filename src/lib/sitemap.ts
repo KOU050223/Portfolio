@@ -1,3 +1,4 @@
+import { config } from "./config";
 import { getCareer, getProjects } from "./notion";
 import { PROFILE } from "./profile";
 import type { Career, Project } from "@/types";
@@ -59,7 +60,8 @@ export async function generateSitemapEntries(): Promise<SitemapEntry[]> {
   let careers: Career[] = [];
   try {
     [projects, careers] = await Promise.all([getProjects(), getCareer()]);
-  } catch {
+  } catch (err) {
+    if (config.requireNotion) throw err;
     // Notion 取得に失敗しても静的ページだけの sitemap を返す
   }
   return buildSitemapEntries(projects, careers);

@@ -24,6 +24,9 @@ export const config = {
   // 開発環境での設定
   isDevelopment: resolveEnv(process.env.NODE_ENV, import.meta.env?.MODE) === "development",
 
+  // 本番・プレビュービルド時は Notion 設定不足や取得失敗をエラーとしてビルドを止める
+  requireNotion: resolveEnv(process.env.REQUIRE_NOTION, import.meta.env?.REQUIRE_NOTION) === "true",
+
   isProjectsConfigValid() {
     return !!(this.notion.apiKey && this.notion.projectsDataSourceId);
   },

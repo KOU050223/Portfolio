@@ -18,7 +18,7 @@ const GOOGLE_FONTS_UA =
 const fontCache = new Map<string, Promise<ArrayBuffer>>();
 
 function uniqueChars(text: string): string {
-  return [...new Set(text)].toSorted().join("");
+  return [...new Set(text.toWellFormed())].toSorted().join("");
 }
 
 async function fetchGoogleFont(weight: 400 | 700, text: string): Promise<ArrayBuffer> {
@@ -53,9 +53,9 @@ async function fetchGoogleFont(weight: 400 | 700, text: string): Promise<ArrayBu
 }
 
 export function truncateText(text: string, maxLength: number): string {
-  const normalized = text.replace(/\s+/g, " ").trim();
-  if (normalized.length <= maxLength) return normalized;
-  return `${normalized.slice(0, maxLength - 1)}…`;
+  const normalized = [...text.toWellFormed().replace(/\s+/g, " ").trim()];
+  if (normalized.length <= maxLength) return normalized.join("");
+  return `${normalized.slice(0, maxLength - 1).join("")}…`;
 }
 
 async function renderNodeToPng(node: SatoriNode, allText: string): Promise<Uint8Array> {
@@ -361,7 +361,7 @@ export async function renderDetailOgImage({
     PROFILE.siteDomain,
   ].join("");
 
-  const titleFontSize = displayTitle.length > 26 ? 44 : 54;
+  const titleFontSize = [...displayTitle].length > 26 ? 44 : 54;
 
   const headerChildren: SatoriNode[] = [
     {

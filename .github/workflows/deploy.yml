@@ -14,6 +14,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
@@ -40,6 +41,7 @@ jobs:
       - name: Build Astro static site
         run: npm run build
         env:
+          REQUIRE_NOTION: "true"
           NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
           NOTION_PROJECTS_DATA_SOURCE_ID: ${{ secrets.NOTION_PROJECTS_DATA_SOURCE_ID }}
           NOTION_CAREER_DATA_SOURCE_ID: ${{ secrets.NOTION_CAREER_DATA_SOURCE_ID }}
