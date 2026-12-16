@@ -18,7 +18,7 @@ export function SourceIcon({ source, size = 20 }: { source: string; size?: numbe
   );
 }
 
-const MAX_TAGS = 3;
+const MAX_TAGS = 10;
 
 function ArticleThumbnail({ article }: { article: Article }) {
   if (article.imageUrl) {

@@ -37,4 +37,15 @@ describe("ArticlesSection", () => {
     render(<ArticlesSection articles={[]} />);
     expect(screen.getByRole("link", { name: /sizu.me の記事一覧/ })).toBeInTheDocument();
   });
+
+  it("記事のタグを最大10件まで表示する", () => {
+    const tags = Array.from({ length: 12 }, (_, index) => `タグ${index + 1}`);
+    render(<ArticlesSection articles={[{ ...article, tags }]} />);
+
+    for (let i = 1; i <= 10; i += 1) {
+      expect(screen.getByText(`タグ${i}`)).toBeInTheDocument();
+    }
+    expect(screen.queryByText("タグ11")).not.toBeInTheDocument();
+    expect(screen.queryByText("タグ12")).not.toBeInTheDocument();
+  });
 });

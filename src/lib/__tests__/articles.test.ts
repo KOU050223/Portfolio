@@ -4,6 +4,8 @@ import {
   getAllArticles,
   getLatestArticles,
   parseArticles,
+  parseNoteTags,
+  parseSizuTags,
   type ArticleSource,
 } from "@/lib/articles";
 
@@ -72,6 +74,64 @@ describe("parseArticles", () => {
   it("不正な記事 URL と日付を表示対象から除外する", () => {
     const feed = `<rss><channel><item><title>危険なリンク</title><link>javascript:alert(1)</link><pubDate>Tue, 17 Nov 2026 09:00:00 +0900</pubDate></item><item><title>日付なし</title><link>https://note.com/kou050223/n/abc</link></item></channel></rss>`;
     expect(parseArticles(feed, note)).toEqual([]);
+  });
+});
+
+describe("parseSizuTags", () => {
+  it("__NEXT_DATA__ からタグ名を重複・空文字を除いて取得する", () => {
+    const html = `<!doctype html><html><body><script id="__NEXT_DATA__" type="application/json">${JSON.stringify(
+      {
+        props: {
+          pageProps: {
+            tags: [
+              { id: 1, name: "AI" },
+              { id: 2, name: " 個人開発 " },
+              { id: 3, name: "AI" },
+              { id: 4, name: "   " },
+              { id: 5, name: 123 },
+            ],
+          },
+        },
+      },
+    )}</script></body></html>`;
+
+    expect(parseSizuTags(html)).toEqual(["AI", "個人開発"]);
+  });
+
+  it("__NEXT_DATA__ がない場合や壊れた JSON の場合は空配列を返す", () => {
+    expect(parseSizuTags("<html><body>no script</body></html>")).toEqual([]);
+    expect(
+      parseSizuTags('<script id="__NEXT_DATA__" type="application/json">{broken</script>'),
+    ).toEqual([]);
+  });
+});
+
+describe("parseNoteTags", () => {
+  it("JSON-LD の BlogPosting.keywords からタグ名を重複・空文字を除いて取得する", () => {
+    const html = `<!doctype html><html><head><script type="application/ld+json">${JSON.stringify({
+      "@context": "http://schema.org",
+      "@graph": [
+        { "@type": "BreadcrumbList", itemListElement: [] },
+        {
+          "@type": "BlogPosting",
+          keywords: "運営, 交流 ,運営, ,サークル",
+        },
+      ],
+    })}</script></head></html>`;
+
+    expect(parseNoteTags(html)).toEqual(["運営", "交流", "サークル"]);
+  });
+
+  it("keywords が配列形式でも取得し、JSON-LD 不在や不正 JSON は無視する", () => {
+    const html = `<script type="application/ld+json">{broken</script><script type="application/ld+json">${JSON.stringify(
+      {
+        "@type": "BlogPosting",
+        keywords: ["AI", " 個人開発 ", "", 123],
+      },
+    )}</script>`;
+
+    expect(parseNoteTags(html)).toEqual(["AI", "個人開発"]);
+    expect(parseNoteTags("<html><body>no json-ld</body></html>")).toEqual([]);
   });
 });
 
@@ -215,5 +275,127 @@ describe("getAllArticles", () => {
     expect(articles).toHaveLength(12);
     expect(articles[0].title).toBe("記事1");
     expect(articles[11].title).toBe("記事12");
+  });
+
+  it("sizu.me の各記事ページからタグを補足し、失敗した記事はタグなしで残す", async () => {
+    const sizuSource = ARTICLE_SOURCES.find((source) => source.name === "sizu.me");
+    expect(sizuSource).toBeDefined();
+
+    const sizuFeed = `<rss version="2.0"><channel>
+      <item>
+        <title>タグあり記事</title>
+        <link>https://sizu.me/uomi/posts/post-1</link>
+        <pubDate>Thu, 10 Dec 2026 20:09:16 GMT</pubDate>
+      </item>
+      <item>
+        <title>取得失敗する記事</title>
+        <link>https://sizu.me/uomi/posts/post-2</link>
+        <pubDate>Wed, 09 Dec 2026 20:09:16 GMT</pubDate>
+      </item>
+      <item>
+        <title>通信例外になる記事</title>
+        <link>https://sizu.me/uomi/posts/post-3</link>
+        <pubDate>Tue, 08 Dec 2026 20:09:16 GMT</pubDate>
+      </item>
+    </channel></rss>`;
+
+    const post1Html = `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify({
+      props: {
+        pageProps: {
+          tags: [
+            { id: 1, name: "ログ" },
+            { id: 2, name: "備忘録" },
+            { id: 3, name: "アウトプット" },
+          ],
+        },
+      },
+    })}</script>`;
+
+    const fetcher = vi.fn(async (url: string) => {
+      if (url === sizuSource?.feedUrl) return new Response(sizuFeed, { status: 200 });
+      if (url === "https://sizu.me/uomi/posts/post-1") {
+        return new Response(post1Html, { status: 200 });
+      }
+      if (url === "https://sizu.me/uomi/posts/post-2") {
+        return new Response("internal error", { status: 500 });
+      }
+      throw new Error("network error");
+    });
+
+    const articles = await getAllArticles([sizuSource!], fetcher);
+
+    expect(articles).toEqual([
+      {
+        title: "タグあり記事",
+        url: "https://sizu.me/uomi/posts/post-1",
+        publishedAt: "Thu, 10 Dec 2026 20:09:16 GMT",
+        source: "sizu.me",
+        tags: ["ログ", "備忘録", "アウトプット"],
+      },
+      {
+        title: "取得失敗する記事",
+        url: "https://sizu.me/uomi/posts/post-2",
+        publishedAt: "Wed, 09 Dec 2026 20:09:16 GMT",
+        source: "sizu.me",
+        tags: [],
+      },
+      {
+        title: "通信例外になる記事",
+        url: "https://sizu.me/uomi/posts/post-3",
+        publishedAt: "Tue, 08 Dec 2026 20:09:16 GMT",
+        source: "sizu.me",
+        tags: [],
+      },
+    ]);
+  });
+
+  it("note の各記事ページからタグを補足し、失敗した記事はタグなしで残す", async () => {
+    const noteSource = ARTICLE_SOURCES.find((source) => source.name === "note");
+    expect(noteSource).toBeDefined();
+
+    const feed = `<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel>
+      <item>
+        <title>タグありnote</title>
+        <link>https://note.com/kou050223/n/n1</link>
+        <pubDate>Fri, 04 Dec 2026 05:20:18 +0900</pubDate>
+        <media:thumbnail>https://assets.st-note.com/img/example.png</media:thumbnail>
+      </item>
+      <item>
+        <title>取得失敗note</title>
+        <link>https://note.com/kou050223/n/n2</link>
+        <pubDate>Thu, 03 Dec 2026 05:20:18 +0900</pubDate>
+      </item>
+    </channel></rss>`;
+
+    const n1Html = `<script type="application/ld+json">${JSON.stringify({
+      "@context": "http://schema.org",
+      "@graph": [{ "@type": "BlogPosting", keywords: "サークル,交流,運営" }],
+    })}</script>`;
+
+    const fetcher = vi.fn(async (url: string) => {
+      if (url === noteSource?.feedUrl) return new Response(feed, { status: 200 });
+      if (url === "https://note.com/kou050223/n/n1") return new Response(n1Html, { status: 200 });
+      return new Response("not found", { status: 404 });
+    });
+
+    const articles = await getAllArticles([noteSource!], fetcher);
+
+    expect(articles).toEqual([
+      {
+        title: "タグありnote",
+        url: "https://note.com/kou050223/n/n1",
+        publishedAt: "Fri, 04 Dec 2026 05:20:18 +0900",
+        source: "note",
+        tags: ["サークル", "交流", "運営"],
+        imageUrl: "https://assets.st-note.com/img/example.png",
+      },
+      {
+        title: "取得失敗note",
+        url: "https://note.com/kou050223/n/n2",
+        publishedAt: "Thu, 03 Dec 2026 05:20:18 +0900",
+        source: "note",
+        tags: [],
+      },
+    ]);
   });
 });
