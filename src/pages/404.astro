@@ -1,0 +1,28 @@
+---
+import { ArrowLeft } from "@lucide/astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Button from "@/components/ui/Button.astro";
+import { createPageMetadata } from "@/lib/metadata";
+
+const metadata = createPageMetadata({
+  path: "/404",
+  title: "ページが見つかりません",
+  description: "お探しのページは見つかりませんでした。",
+});
+---
+
+<BaseLayout metadata={metadata}>
+  <div class="container mx-auto px-4 py-24 max-w-2xl text-center">
+    <p class="text-6xl font-bold text-blue-600 dark:text-blue-400 mb-4">404</p>
+    <h1 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-4">
+      ページが見つかりません
+    </h1>
+    <p class="text-gray-600 dark:text-gray-300 mb-8">
+      URLが変更されたか、ページが削除された可能性があります。
+    </p>
+    <Button href="/" size="lg" class="inline-flex items-center space-x-2">
+      <ArrowLeft class="w-4 h-4" />
+      <span>ホームに戻る</span>
+    </Button>
+  </div>
+</BaseLayout>

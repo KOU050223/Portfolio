@@ -1,0 +1,58 @@
+---
+import { Code, Star } from "@lucide/astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import ProductionList from "@/components/ProductionList.astro";
+import { getProjects } from "@/lib/notion";
+import { createPageMetadata } from "@/lib/metadata";
+
+const projects = await getProjects();
+const totalSkills =
+  projects.length > 0 ? new Set(projects.flatMap((project) => project.skills)).size : 0;
+
+const metadata = createPageMetadata({
+  path: "/production",
+  title: "作品一覧",
+  description:
+    "魚住 紘平が制作したWebアプリケーション、システム開発プロジェクトの一覧。React、Next.js、Node.js等を使用した実際の開発成果物を紹介。",
+  keywords: [
+    "作品",
+    "プロジェクト",
+    "ポートフォリオ",
+    "Webアプリケーション",
+    "システム開発",
+    "React",
+    "Next.js",
+    "Node.js",
+    "TypeScript",
+    "魚住紘平",
+  ],
+  twitterDescription: "魚住 紘平が制作したWebアプリケーション、システム開発プロジェクトの一覧。",
+});
+---
+
+<BaseLayout metadata={metadata}>
+  <div class="container mx-auto px-4 py-8 max-w-7xl">
+    <div class="mb-8">
+      <h1 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">作品一覧</h1>
+      <p class="text-gray-600 dark:text-gray-300">
+        これまでに制作したプロジェクトをご紹介します。
+      </p>
+    </div>
+
+    <!-- 統計情報 -->
+    <section class="grid grid-cols-2 gap-6 mb-8">
+      <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-xl text-center">
+        <Code class="w-8 h-8 text-blue-600 dark:text-blue-400 mx-auto mb-3" />
+        <div class="text-2xl font-bold text-gray-900 dark:text-white">{projects.length}</div>
+        <div class="text-sm text-gray-600 dark:text-gray-300">作品数</div>
+      </div>
+      <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-xl text-center">
+        <Star class="w-8 h-8 text-blue-600 dark:text-blue-400 mx-auto mb-3" />
+        <div class="text-2xl font-bold text-gray-900 dark:text-white">{totalSkills}</div>
+        <div class="text-sm text-gray-600 dark:text-gray-300">使用技術数</div>
+      </div>
+    </section>
+
+    <ProductionList projects={projects} />
+  </div>
+</BaseLayout>

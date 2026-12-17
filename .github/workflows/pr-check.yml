@@ -37,7 +37,7 @@ jobs:
 
       - name: Run linting with oxlint
         run: |
-          echo "Running oxlint on changed files..."
+          echo "Running oxlint..."
           npm run lint
           echo "Linting passed!"
 
@@ -49,8 +49,8 @@ jobs:
 
       - name: Type checking
         run: |
-          echo "Running TypeScript type check..."
-          npx tsc --noEmit
+          echo "Running Astro + TypeScript type check..."
+          npm run typecheck
           echo "Type check passed!"
 
       - name: Run unit tests
@@ -79,15 +79,17 @@ jobs:
           echo "Testing build process..."
           npm run build
           echo "Build test completed successfully!"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Check build output
         run: |
           echo "Checking build output structure..."
-          if [ -d ".next" ]; then
-            echo ".next directory created"
-            echo "Build size: $(du -sh .next | cut -f1)"
+          if [ -d "dist" ]; then
+            echo "dist directory created"
+            echo "Build size: $(du -sh dist | cut -f1)"
           else
-            echo ".next directory not found"
+            echo "dist directory not found"
             exit 1
           fi
 
@@ -95,7 +97,7 @@ jobs:
         run: |
           echo "Bundle Analysis:"
           echo "==================="
-          find .next -name "*.js" -type f -exec ls -lh {} \; | head -10
+          find dist -name "*.js" -type f -exec ls -lh {} \; | head -10
           echo "==================="
 
       - name: Comment PR with build status
@@ -117,7 +119,7 @@ jobs:
 
             - Linting (oxlint): ${status === 'success' ? '✅ Passed' : '❌ Failed'}
             - Formatting (oxfmt): ${status === 'success' ? '✅ Passed' : '❌ Failed'}
-            - Type Check: ${status === 'success' ? '✅ Passed' : '❌ Failed'}
+            - Type Check (astro check + tsc): ${status === 'success' ? '✅ Passed' : '❌ Failed'}
             - Unit Tests: ${testEmoji} ${testStatus === 'passed' ? 'Passed' : 'Failed'}
             - Build Test: ${status === 'success' ? '✅ Passed' : '❌ Failed'}
 

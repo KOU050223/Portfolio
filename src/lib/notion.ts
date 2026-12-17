@@ -67,7 +67,14 @@ const DATE_DESC = [{ property: "date", direction: "descending" as const }];
 // --- データ取得 ---
 
 async function _getProjects(): Promise<Project[]> {
-  if (!config.isProjectsConfigValid()) return [];
+  if (!config.isProjectsConfigValid()) {
+    if (config.requireNotion) {
+      throw new Error(
+        "REQUIRE_NOTION=true ですが NOTION_API_KEY または NOTION_PROJECTS_DATA_SOURCE_ID が未設定です。",
+      );
+    }
+    return [];
+  }
   try {
     const dsId = config.notion.projectsDataSourceId;
     const pages = await queryAll(dsId, { filter: PUBLISHED_FILTER, sorts: DATE_DESC });
@@ -106,12 +113,20 @@ async function _getProjects(): Promise<Project[]> {
     );
   } catch (err) {
     console.error("プロジェクトデータ取得エラー:", err);
+    if (config.requireNotion) throw err;
     return [];
   }
 }
 
 async function _getCareer(): Promise<Career[]> {
-  if (!config.isCareerConfigValid()) return [];
+  if (!config.isCareerConfigValid()) {
+    if (config.requireNotion) {
+      throw new Error(
+        "REQUIRE_NOTION=true ですが NOTION_API_KEY または NOTION_CAREER_DATA_SOURCE_ID が未設定です。",
+      );
+    }
+    return [];
+  }
   try {
     const dsId = config.notion.careerDataSourceId;
     const pages = await queryAll(dsId, { filter: PUBLISHED_FILTER, sorts: DATE_DESC });
@@ -160,15 +175,34 @@ async function _getCareer(): Promise<Career[]> {
       .filter((c) => c.title && c.description.length > 0);
   } catch (err) {
     console.error("キャリアデータ取得エラー:", err);
+    if (config.requireNotion) throw err;
     return [];
   }
 }
 
-// --- キャッシュ付きエクスポート ---
+// --- ビルド内インメモリキャッシュ付きエクスポート ---
 
-// TODO: デバッグ中のためキャッシュ無効化中
-export const getProjects = _getProjects;
-export const getCareer = _getCareer;
+let projectsPromise: Promise<Project[]> | null = null;
+let careerPromise: Promise<Career[]> | null = null;
+
+export function clearNotionCache(): void {
+  projectsPromise = null;
+  careerPromise = null;
+}
+
+export async function getProjects(): Promise<Project[]> {
+  if (!projectsPromise) {
+    projectsPromise = _getProjects();
+  }
+  return projectsPromise;
+}
+
+export async function getCareer(): Promise<Career[]> {
+  if (!careerPromise) {
+    careerPromise = _getCareer();
+  }
+  return careerPromise;
+}
 
 export async function getProjectById(id: string): Promise<Project | null> {
   return (await getProjects()).find((p) => p.id === id) ?? null;

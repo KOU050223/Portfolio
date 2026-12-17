@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { buildSitemapEntries } from "@/lib/sitemap";
+import { buildSitemapEntries, generateSitemapEntries, renderSitemapXml } from "@/lib/sitemap";
 import { PROFILE } from "@/lib/profile";
 import { getCareer, getProjects } from "@/lib/notion";
 import type { Career, Project } from "@/types";
@@ -58,13 +58,12 @@ describe("buildSitemapEntries()", () => {
   });
 });
 
-describe("sitemap()", () => {
+describe("generateSitemapEntries()", () => {
   it("Notion の取得結果を動的ページに反映する", async () => {
     mockedGetProjects.mockResolvedValue([{ id: "project-1" } as Project]);
     mockedGetCareer.mockResolvedValue([{ id: "career-1" } as Career]);
 
-    const { default: sitemap } = await import("@/app/sitemap");
-    const urls = (await sitemap()).map((e) => e.url);
+    const urls = (await generateSitemapEntries()).map((e) => e.url);
 
     expect(urls).toContain(`${PROFILE.siteUrl}/production/project-1`);
     expect(urls).toContain(`${PROFILE.siteUrl}/career/career-1`);
@@ -74,8 +73,7 @@ describe("sitemap()", () => {
     mockedGetProjects.mockRejectedValue(new Error("Notion API error"));
     mockedGetCareer.mockRejectedValue(new Error("Notion API error"));
 
-    const { default: sitemap } = await import("@/app/sitemap");
-    const entries = await sitemap();
+    const entries = await generateSitemapEntries();
     const urls = entries.map((e) => e.url);
 
     expect(urls).toContain(`${PROFILE.siteUrl}/`);
@@ -87,9 +85,21 @@ describe("sitemap()", () => {
     mockedGetProjects.mockResolvedValue([]);
     mockedGetCareer.mockResolvedValue([]);
 
-    const { default: sitemap } = await import("@/app/sitemap");
-    const entries = await sitemap();
+    const entries = await generateSitemapEntries();
 
     expect(entries).toHaveLength(7);
+  });
+});
+
+describe("renderSitemapXml()", () => {
+  it("有効な XML サイトマップ文字列を生成する", () => {
+    const xml = renderSitemapXml([
+      { url: `${PROFILE.siteUrl}/`, changeFrequency: "weekly", priority: 1 },
+    ]);
+
+    expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>');
+    expect(xml).toContain(`<loc>${PROFILE.siteUrl}/</loc>`);
+    expect(xml).toContain("<changefreq>weekly</changefreq>");
+    expect(xml).toContain("<priority>1</priority>");
   });
 });

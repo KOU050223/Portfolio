@@ -1,0 +1,55 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import ArticleCard from "@/components/ArticleCard.astro";
+import ArticleSourceLinks from "@/components/ArticleSourceLinks.astro";
+import { getAllArticles } from "@/lib/articles";
+import { createPageMetadata } from "@/lib/metadata";
+
+const articles = await getAllArticles();
+
+const metadata = createPageMetadata({
+  path: "/articles",
+  title: "記事",
+  description:
+    "魚住 紘平が Qiita、note、sizu.me に投稿した技術記事・ブログ記事の一覧。開発で得た知見や学びを発信しています。",
+  keywords: [
+    "記事",
+    "ブログ",
+    "技術記事",
+    "Qiita",
+    "note",
+    "sizu.me",
+    "執筆",
+    "魚住紘平",
+    "エンジニア",
+  ],
+  twitterDescription: "魚住 紘平が Qiita、note、sizu.me に投稿した技術記事・ブログ記事の一覧。",
+});
+---
+
+<BaseLayout metadata={metadata}>
+  <div class="container mx-auto px-4 py-8 max-w-6xl">
+    <div class="mb-8">
+      <h1 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">記事</h1>
+      <p class="text-gray-600 dark:text-gray-300 mb-6">
+        Qiita、note、sizu.me に投稿した記事を新しい順に紹介します。
+      </p>
+    </div>
+
+    {
+      articles.length > 0 ? (
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-10">
+          {articles.map((article) => (
+            <ArticleCard article={article} />
+          ))}
+        </div>
+      ) : (
+        <p class="text-gray-600 dark:text-gray-300 mb-10">
+          新着記事を表示できませんでした。各サービスのページからご覧ください。
+        </p>
+      )
+    }
+
+    <ArticleSourceLinks />
+  </div>
+</BaseLayout>
