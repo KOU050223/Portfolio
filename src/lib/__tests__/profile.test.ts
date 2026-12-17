@@ -2,10 +2,11 @@ import { describe, it, expect } from "vite-plus/test";
 import { PROFILE } from "@/lib/profile";
 
 describe("PROFILE 定数", () => {
-  it("表示名・肩書き・Twitterハンドルが定義されている", () => {
+  it("表示名・肩書き・Twitterハンドル・アバター画像が定義されている", () => {
     expect(PROFILE.name).toBe("魚住 紘平");
     expect(PROFILE.role).toBe("Software Engineer");
     expect(PROFILE.twitterHandle).toBe("@uomikou_0223");
+    expect(PROFILE.avatarImage).toBe("/tinkani.png");
   });
 
   it("サイト情報が定義されている", () => {
@@ -15,15 +16,12 @@ describe("PROFILE 定数", () => {
     expect(PROFILE.siteDomain).toBe("portfolio.uomi.dev");
   });
 
-  it("OG/Twitter画像の説明文が定義されている", () => {
+  it("説明文が定義されている", () => {
+    expect(PROFILE.description).toContain("魚住紘平のポートフォリオサイト");
     expect(PROFILE.ogDescription).toBe("福岡工業大学情報工学科在籍のフルスタック開発者");
-    expect(PROFILE.twitterCardDescription).toBe(
-      "福岡工業大学情報工学科在籍のフルスタック開発者のポートフォリオサイト",
-    );
   });
 
   it("技術タグが定義されている", () => {
-    expect(PROFILE.ogTechTags).toEqual(["React", "Next.js", "Node.js", "TypeScript"]);
-    expect(PROFILE.twitterTechTags).toEqual(["React", "Next.js", "TypeScript", "Node.js"]);
+    expect(PROFILE.techTags).toEqual(["TypeScript", "React", "hono", "ReactNative(Expo)"]);
   });
 });
