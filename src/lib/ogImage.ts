@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
 import { PROFILE } from "./profile";
@@ -5,6 +7,9 @@ import { PROFILE } from "./profile";
 type SatoriNode = {
   type: string;
   props: {
+    src?: string;
+    width?: number;
+    height?: number;
     style?: Record<string, string | number>;
     children?: SatoriNode | SatoriNode[] | string | null;
   };
@@ -16,6 +21,105 @@ const GOOGLE_FONTS_UA =
   "Mozilla/5.0 (Macintosh; U; Intel Mac OS X 10_6_8; de-at) AppleWebKit/533.21.1 (KHTML, like Gecko) Version/5.0.5 Safari/533.21.1";
 
 const fontCache = new Map<string, Promise<ArrayBuffer>>();
+let avatarBufferCache: Promise<Buffer> | null = null;
+const avatarDataUriCache = new Map<number, Promise<string>>();
+
+function getAvatarBuffer(): Promise<Buffer> {
+  if (!avatarBufferCache) {
+    const relativePath = PROFILE.avatarImage.replace(/^\/+/, "");
+    const filePath = path.resolve(process.cwd(), "public", relativePath);
+    avatarBufferCache = readFile(filePath);
+  }
+  return avatarBufferCache;
+}
+
+function readPngDimensions(buffer: Buffer): { width: number; height: number } | null {
+  // PNG signature (8 bytes) + IHDR length/type (8 bytes) + width (4) + height (4)
+  if (buffer.length < 24) return null;
+  if (buffer[0] !== 0x89 || buffer[1] !== 0x50 || buffer[2] !== 0x4e || buffer[3] !== 0x47) {
+    return null;
+  }
+  return {
+    width: buffer.readUInt32BE(16),
+    height: buffer.readUInt32BE(20),
+  };
+}
+
+function downscalePngToDataUri(buffer: Buffer, targetWidth: number): string {
+  let dataUri = `data:image/png;base64,${buffer.toString("base64")}`;
+  const dimensions = readPngDimensions(buffer);
+  if (!dimensions || dimensions.width <= targetWidth) {
+    return dataUri;
+  }
+
+  let currentWidth = dimensions.width;
+  let currentHeight = dimensions.height;
+  // Resvg の単発大幅縮小で細い輪郭線がジャギーになるのを防ぐため、最大 1/2 ずつ段階縮小する
+  while (currentWidth > targetWidth) {
+    const nextWidth = Math.max(targetWidth, Math.ceil(currentWidth / 2));
+    const nextHeight = Math.max(1, Math.round((currentHeight * nextWidth) / currentWidth));
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${nextWidth}" height="${nextHeight}"><image href="${dataUri}" width="${nextWidth}" height="${nextHeight}"/></svg>`;
+    const resized = new Resvg(svg, {
+      font: { loadSystemFonts: false },
+      imageRendering: 0,
+      fitTo: { mode: "width", value: nextWidth },
+    })
+      .render()
+      .asPng();
+    dataUri = `data:image/png;base64,${resized.toString("base64")}`;
+    currentWidth = nextWidth;
+    currentHeight = nextHeight;
+  }
+  return dataUri;
+}
+
+function getAvatarDataUri(targetWidth: number): Promise<string> {
+  const cached = avatarDataUriCache.get(targetWidth);
+  if (cached) return cached;
+
+  const promise = getAvatarBuffer().then((buffer) => downscalePngToDataUri(buffer, targetWidth));
+  avatarDataUriCache.set(targetWidth, promise);
+  return promise;
+}
+
+function getAvatarInnerSize(size: number): { padding: number; innerSize: number } {
+  const padding = Math.round(size * 0.07);
+  return { padding, innerSize: size - padding * 2 };
+}
+
+function buildAvatarNode(avatarSrc: string, size: number, marginRight?: number): SatoriNode {
+  const { padding, innerSize } = getAvatarInnerSize(size);
+  return {
+    type: "div",
+    props: {
+      style: {
+        width: size,
+        height: size,
+        borderRadius: "50%",
+        backgroundColor: "#ffffff",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding,
+        overflow: "hidden",
+        ...(marginRight !== undefined ? { marginRight } : {}),
+      },
+      children: {
+        type: "img",
+        props: {
+          src: avatarSrc,
+          width: innerSize,
+          height: innerSize,
+          style: {
+            width: innerSize,
+            height: innerSize,
+            objectFit: "contain",
+          },
+        },
+      },
+    },
+  };
+}
 
 function uniqueChars(text: string): string {
   return [...new Set(text.toWellFormed())].toSorted().join("");
@@ -80,17 +184,18 @@ async function renderNodeToPng(node: SatoriNode, allText: string): Promise<Uint8
   });
 
   const resvg = new Resvg(svg, {
+    font: { loadSystemFonts: false },
+    imageRendering: 0,
     fitTo: { mode: "width", value: OG_WIDTH },
   });
   return resvg.render().asPng();
 }
 
 interface SharedSiteOgOptions {
+  avatarSrc: string;
   backgroundColor: string;
   headerMarginBottom: number;
   avatarSize: number;
-  avatarGradient: string;
-  avatarFontSize: number;
   avatarMarginRight: number;
   nameFontSize: number;
   nameMarginBottom: number;
@@ -117,7 +222,6 @@ interface SharedSiteOgOptions {
 
 function buildSharedSiteOgNode(options: SharedSiteOgOptions): { node: SatoriNode; text: string } {
   const text = [
-    PROFILE.avatarInitial,
     PROFILE.name,
     options.subtitleText,
     options.descriptionText,
@@ -151,25 +255,7 @@ function buildSharedSiteOgNode(options: SharedSiteOgOptions): { node: SatoriNode
               marginBottom: options.headerMarginBottom,
             },
             children: [
-              {
-                type: "div",
-                props: {
-                  style: {
-                    width: options.avatarSize,
-                    height: options.avatarSize,
-                    borderRadius: "50%",
-                    backgroundImage: options.avatarGradient,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    marginRight: options.avatarMarginRight,
-                    color: "#ffffff",
-                    fontSize: options.avatarFontSize,
-                    fontWeight: 700,
-                  },
-                  children: PROFILE.avatarInitial,
-                },
-              },
+              buildAvatarNode(options.avatarSrc, options.avatarSize, options.avatarMarginRight),
               {
                 type: "div",
                 props: {
@@ -271,12 +357,13 @@ function buildSharedSiteOgNode(options: SharedSiteOgOptions): { node: SatoriNode
 }
 
 export async function renderDefaultOgImage(): Promise<Uint8Array> {
+  const avatarSize = 120;
+  const avatarSrc = await getAvatarDataUri(getAvatarInnerSize(avatarSize).innerSize);
   const { node, text } = buildSharedSiteOgNode({
+    avatarSrc,
     backgroundColor: "#1f2937",
     headerMarginBottom: 40,
-    avatarSize: 120,
-    avatarGradient: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
-    avatarFontSize: 48,
+    avatarSize,
     avatarMarginRight: 30,
     nameFontSize: 48,
     nameMarginBottom: 10,
@@ -288,7 +375,7 @@ export async function renderDefaultOgImage(): Promise<Uint8Array> {
     descriptionFontSize: 20,
     descriptionMaxWidth: 800,
     descriptionLineHeight: 1.4,
-    techTags: PROFILE.ogTechTags,
+    techTags: PROFILE.techTags,
     tagsMarginTop: 30,
     tagsGap: 20,
     tagBackgroundColor: "#3b82f6",
@@ -304,24 +391,25 @@ export async function renderDefaultOgImage(): Promise<Uint8Array> {
 }
 
 export async function renderTwitterOgImage(): Promise<Uint8Array> {
+  const avatarSize = 100;
+  const avatarSrc = await getAvatarDataUri(getAvatarInnerSize(avatarSize).innerSize);
   const { node, text } = buildSharedSiteOgNode({
+    avatarSrc,
     backgroundColor: "#0f172a",
     headerMarginBottom: 30,
-    avatarSize: 100,
-    avatarGradient: "linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%)",
-    avatarFontSize: 40,
+    avatarSize,
     avatarMarginRight: 25,
     nameFontSize: 42,
     nameMarginBottom: 8,
     subtitleText: PROFILE.twitterHandle,
     subtitleFontSize: 22,
     subtitleColor: "#60a5fa",
-    descriptionText: PROFILE.twitterCardDescription,
+    descriptionText: PROFILE.ogDescription,
     descriptionColor: "#cbd5e1",
     descriptionFontSize: 18,
     descriptionMaxWidth: 700,
     descriptionLineHeight: 1.3,
-    techTags: PROFILE.twitterTechTags,
+    techTags: PROFILE.techTags,
     tagsMarginTop: 25,
     tagsGap: 15,
     tagBackgroundColor: "#1e40af",
@@ -351,6 +439,8 @@ export async function renderDetailOgImage({
   tags,
   meta,
 }: DetailOgImageOptions): Promise<Uint8Array> {
+  const avatarSize = 48;
+  const avatarSrc = await getAvatarDataUri(getAvatarInnerSize(avatarSize).innerSize);
   const displayTitle = truncateText(title, 48);
   const displayDesc = truncateText(description, 96);
   const displayTags = tags.slice(0, 6);
@@ -362,7 +452,6 @@ export async function renderDetailOgImage({
     displayDesc,
     metaText,
     ...displayTags,
-    PROFILE.avatarInitial,
     PROFILE.name,
     PROFILE.siteDomain,
   ].join("");
@@ -537,24 +626,7 @@ export async function renderDetailOgImage({
                         gap: 16,
                       },
                       children: [
-                        {
-                          type: "div",
-                          props: {
-                            style: {
-                              width: 48,
-                              height: 48,
-                              borderRadius: "50%",
-                              backgroundImage: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              color: "#ffffff",
-                              fontSize: 22,
-                              fontWeight: 700,
-                            },
-                            children: PROFILE.avatarInitial,
-                          },
-                        },
+                        buildAvatarNode(avatarSrc, 48),
                         {
                           type: "div",
                           props: {
