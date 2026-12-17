@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "vite-plus/test";
 import { createCareerMetadata, createPageMetadata, createProjectMetadata } from "@/lib/metadata";
 import { PROFILE } from "@/lib/profile";
 
