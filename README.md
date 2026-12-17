@@ -1,30 +1,52 @@
 # KOUのPortfolioサイト
 
 Astro（完全SSG）+ Cloudflare Workers Static Assets で構築したポートフォリオサイトです。
+開発ツールチェーン（テスト・リント・フォーマット・タスク実行・コミットフック）は [Vite+ (`vp`)](https://viteplus.dev/) で統合管理しています。
+
+## セットアップ
+
+[Vite+](https://viteplus.dev/guide/) をインストールしたうえで依存関係をインストールします。
+
+```bash
+vp install
+```
+
+`vp install` 時に `vp config` が実行され、`.vite-hooks/pre-commit` によるコミット前チェック（`vp staged`）が自動で有効になります。
 
 ## コマンド
 
 ```bash
 # 開発サーバー起動
-npm run dev
+vp run dev
 
 # 静的サイトビルド（dist/ に出力）
-npm run build
+vp run build
 
 # Astro プレビュー
-npm run preview
+vp run preview
 
 # Cloudflare Workers ローカルプレビュー
-npm run preview:cf
+vp run preview:cf
 
 # Cloudflare Workers へデプロイ
-npm run deploy
+vp run deploy
 
-# 品質チェック
-npm run lint
-npm run format:check
-npm run typecheck
-npm run test:run
+# 品質チェック（フォーマット・リント・TypeScript 型チェック一括）
+vp check
+vp check --fix
+
+# 個別チェック
+vp lint
+vp fmt
+vp run typecheck
+
+# テスト
+vp test
+vp test run
+vp run test:coverage
+
+# ステージング済みファイルのチェック
+vp staged
 ```
 
 ## デプロイ（Cloudflare Workers + GitHub Actions）

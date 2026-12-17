@@ -19,38 +19,28 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.23.1
         with:
           node-version: "24"
-          cache: "npm"
-          check-latest: true
-
-      - name: Install dependencies
-        run: npm ci
+          cache: true
 
       - name: Validate package.json and package-lock.json
         run: |
           echo "Validating package files..."
-          npm audit --audit-level=moderate
+          vp pm audit -- --audit-level=moderate
           echo "Package validation completed!"
 
-      - name: Run linting with oxlint
+      - name: Run Vite+ check (format, lint, typecheck)
         run: |
-          echo "Running oxlint..."
-          npm run lint
-          echo "Linting passed!"
-
-      - name: Check formatting with oxfmt
-        run: |
-          echo "Checking code formatting with oxfmt..."
-          npm run format:check
-          echo "Formatting check passed!"
+          echo "Running vp check..."
+          vp check
+          echo "Vite+ check passed!"
 
       - name: Type checking
         run: |
           echo "Running Astro + TypeScript type check..."
-          npm run typecheck
+          vp run typecheck
           echo "Type check passed!"
 
       - name: Run unit tests
@@ -58,7 +48,7 @@ jobs:
         run: |
           echo "Running unit tests..."
           set +e
-          TEST_OUTPUT=$(npm run test:run 2>&1)
+          TEST_OUTPUT=$(vp test run 2>&1)
           TEST_EXIT_CODE=$?
           set -e
           echo "$TEST_OUTPUT"
@@ -77,7 +67,7 @@ jobs:
       - name: Build test
         run: |
           echo "Testing build process..."
-          npm run build
+          vp run build
           echo "Build test completed successfully!"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -117,10 +107,9 @@ jobs:
             const testEmoji = testStatus === 'passed' ? '✅' : '❌';
             const message = `${emoji} **PR Build Check ${status.toUpperCase()}**
 
-            - Linting (oxlint): ${status === 'success' ? '✅ Passed' : '❌ Failed'}
-            - Formatting (oxfmt): ${status === 'success' ? '✅ Passed' : '❌ Failed'}
+            - Vite+ Check (fmt / lint / ts): ${status === 'success' ? '✅ Passed' : '❌ Failed'}
             - Type Check (astro check + tsc): ${status === 'success' ? '✅ Passed' : '❌ Failed'}
-            - Unit Tests: ${testEmoji} ${testStatus === 'passed' ? 'Passed' : 'Failed'}
+            - Unit Tests (vp test): ${testEmoji} ${testStatus === 'passed' ? 'Passed' : 'Failed'}
             - Build Test: ${status === 'success' ? '✅ Passed' : '❌ Failed'}
 
             <details>
@@ -148,20 +137,16 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v6
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.23.1
         with:
           node-version: "24"
-          cache: "npm"
-          check-latest: true
-
-      - name: Install dependencies
-        run: npm ci
+          cache: true
 
       - name: Run security audit
         run: |
           echo "Running security audit..."
-          npm audit --audit-level=high
+          vp pm audit -- --audit-level=high
           echo "Security audit completed!"
 
       - name: Check for sensitive files

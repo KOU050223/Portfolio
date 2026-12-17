@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "vite-plus/test";
 import { PROFILE } from "@/lib/profile";
 
 describe("PROFILE 定数", () => {

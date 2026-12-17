@@ -52,8 +52,14 @@ async function fetchGoogleFont(weight: 400 | 700, text: string): Promise<ArrayBu
   return promise;
 }
 
+const graphemeSegmenter = new Intl.Segmenter("ja", { granularity: "grapheme" });
+
+function toGraphemes(text: string): string[] {
+  return Array.from(graphemeSegmenter.segment(text), ({ segment }) => segment);
+}
+
 export function truncateText(text: string, maxLength: number): string {
-  const normalized = [...text.toWellFormed().replace(/\s+/g, " ").trim()];
+  const normalized = toGraphemes(text.toWellFormed().replace(/\s+/g, " ").trim());
   if (normalized.length <= maxLength) return normalized.join("");
   return `${normalized.slice(0, maxLength - 1).join("")}…`;
 }
@@ -361,7 +367,7 @@ export async function renderDetailOgImage({
     PROFILE.siteDomain,
   ].join("");
 
-  const titleFontSize = [...displayTitle].length > 26 ? 44 : 54;
+  const titleFontSize = toGraphemes(displayTitle).length > 26 ? 44 : 54;
 
   const headerChildren: SatoriNode[] = [
     {

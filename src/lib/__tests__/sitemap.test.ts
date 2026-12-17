@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi } from "vite-plus/test";
 import { buildSitemapEntries, generateSitemapEntries, renderSitemapXml } from "@/lib/sitemap";
 import { PROFILE } from "@/lib/profile";
 import { getCareer, getProjects } from "@/lib/notion";

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vite-plus/test";
 import { cn, devLog, extractYouTubeId, isActiveRoute, splitTags } from "@/lib/utils";
 
 describe("cn()", () => {
