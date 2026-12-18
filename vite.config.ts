@@ -17,7 +17,7 @@ export default defineConfig({
     },
   },
   staged: {
-    "*": "vp check --fix --no-error-on-unmatched-pattern",
+    "*": "env TSRS_LINT_RUN_EXTERNAL_CODE=1 vp check --fix --no-error-on-unmatched-pattern",
   },
   fmt: {
     ignorePatterns: ["node_modules", ".astro", "dist", "public", "coverage", ".wrangler"],
