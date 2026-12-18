@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [main, develop]
 
+env:
+  # vp check の型チェックバックエンド(tsrs-lint)が tsconfig の contentMappers を受け付けるための opt-in
+  # vite-plus#3476 が解決したら削除する
+  TSRS_LINT_RUN_EXTERNAL_CODE: "1"
+
 jobs:
   test-and-build:
     runs-on: ubuntu-latest

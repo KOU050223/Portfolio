@@ -12,6 +12,10 @@ concurrency:
   group: deploy-production
   cancel-in-progress: false
 
+env:
+  # ci.yml と同じ理由 (vite-plus#3476 のワークアラウンド)
+  TSRS_LINT_RUN_EXTERNAL_CODE: "1"
+
 jobs:
   deploy:
     if: github.ref == 'refs/heads/main'

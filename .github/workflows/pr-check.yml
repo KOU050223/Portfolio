@@ -9,6 +9,10 @@ permissions:
   pull-requests: write
   issues: write
 
+env:
+  # ci.yml と同じ理由 (vite-plus#3476 のワークアラウンド)
+  TSRS_LINT_RUN_EXTERNAL_CODE: "1"
+
 jobs:
   pr-checks:
     runs-on: ubuntu-latest
@@ -108,7 +112,7 @@ jobs:
             const message = `${emoji} **PR Build Check ${status.toUpperCase()}**
 
             - Vite+ Check (fmt / lint / ts): ${status === 'success' ? '✅ Passed' : '❌ Failed'}
-            - Type Check (astro check + tsc): ${status === 'success' ? '✅ Passed' : '❌ Failed'}
+            - Type Check (astro sync + tsc): ${status === 'success' ? '✅ Passed' : '❌ Failed'}
             - Unit Tests (vp test): ${testEmoji} ${testStatus === 'passed' ? 'Passed' : 'Failed'}
             - Build Test: ${status === 'success' ? '✅ Passed' : '❌ Failed'}
 
