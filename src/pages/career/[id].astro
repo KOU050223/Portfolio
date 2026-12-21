@@ -1,6 +1,7 @@
 ---
 import { ArrowLeft, Calendar, MapPin, ExternalLink, Award, Briefcase } from "@lucide/astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import Markdown from "@/components/Markdown.astro";
 import Button from "@/components/ui/Button.astro";
 import Badge from "@/components/ui/Badge.astro";
 import { getCareer } from "@/lib/notion";
@@ -102,9 +103,10 @@ const metadata = createCareerMetadata(careerItem);
 
           <div class="mb-6">
             <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-3">詳細</h2>
-            <p class="text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">
-              {careerItem.detailedDescription}
-            </p>
+            <Markdown
+              text={careerItem.detailedDescription}
+              class="text-gray-700 dark:text-gray-300 leading-relaxed"
+            />
           </div>
 
           {
@@ -134,9 +136,10 @@ const metadata = createCareerMetadata(careerItem);
                   <Award class="w-5 h-5 text-yellow-500" />
                   <h2 class="text-xl font-semibold text-gray-900 dark:text-white">成果・実績</h2>
                 </div>
-                <p class="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
-                  {careerItem.achievements}
-                </p>
+                <Markdown
+                  text={careerItem.achievements}
+                  class="text-gray-700 dark:text-gray-300"
+                />
               </div>
             )
           }
