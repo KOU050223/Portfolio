@@ -2,6 +2,7 @@ import { PROFILE } from "./profile";
 import type { Career, Project } from "@/types";
 
 export const DEFAULT_KEYWORDS = [
+  "ウオミー",
   "魚住紘平",
   "うおずみこうへい",
   "フルスタック開発者",
