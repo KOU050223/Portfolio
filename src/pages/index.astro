@@ -84,9 +84,19 @@ const metadata = createPageMetadata({
   path: "/",
   description: PROFILE.description,
 });
+const personJsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: PROFILE.name,
+  alternateName: "魚住紘平",
+  url: PROFILE.siteUrl,
+  jobTitle: PROFILE.role,
+  sameAs: [PROFILE.githubUrl, "https://x.com/uomikou_0223"],
+});
 ---
 
 <BaseLayout metadata={metadata}>
+  <script is:inline type="application/ld+json" set:html={personJsonLd} />
   <div class="container mx-auto px-4 py-8 max-w-7xl">
     <!-- ヒーローセクション -->
     <section class="bg-white dark:bg-gray-900 rounded-xl shadow-lg p-8 mb-12">
@@ -94,7 +104,7 @@ const metadata = createPageMetadata({
         <div class="w-48 h-48 md:w-64 md:h-64 rounded-full overflow-hidden shadow-lg">
           <img
             src="https://pbs.twimg.com/profile_images/1899830477785075712/LxVQunEl_400x400.jpg"
-            alt="プロフィール画像"
+            alt="ウオミー（魚住紘平）のプロフィール画像"
             width="256"
             height="256"
             fetchpriority="high"
@@ -103,7 +113,7 @@ const metadata = createPageMetadata({
         </div>
         <div class="flex-1 text-center md:text-left">
           <h1 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
-            魚住 紘平 | ウオミー | KOU
+            ウオミー | KOU
           </h1>
           <p class="text-xl font-semibold text-blue-600 dark:text-blue-400 mb-4">
             Software Engineer
@@ -169,7 +179,7 @@ const metadata = createPageMetadata({
       </h2>
       <div class="space-y-6">
         <p class="text-lg text-gray-600 dark:text-gray-300 text-center leading-relaxed">
-          はじめまして！福岡工業大学の情報工学科に在籍している魚住 紘平です。
+          はじめまして！福岡工業大学の情報工学科に在籍しているウオミーです。
           27卒で、大学2年生の頃から本格的にプログラミングで制作活動を始めました。
         </p>
         <p class="text-gray-600 dark:text-gray-300 leading-relaxed">
