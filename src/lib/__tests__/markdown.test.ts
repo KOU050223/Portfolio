@@ -29,6 +29,38 @@ describe("renderMarkdown", () => {
     expect(html).toContain(">参加レポート</a>");
   });
 
+  it("文末のピリオドや太字の記号はリンクに含めない", () => {
+    expect(renderMarkdown("See https://example.com/docs.")).toContain(
+      'href="https://example.com/docs">https://example.com/docs</a>.',
+    );
+    expect(renderMarkdown("**https://example.com**")).toContain('href="https://example.com"');
+  });
+
+  it("日本語を含むパスは URL として残す", () => {
+    expect(renderMarkdown("https://ja.wikipedia.org/wiki/日本語")).toContain(
+      ">https://ja.wikipedia.org/wiki/日本語</a>",
+    );
+  });
+
+  it("コード内の URL は書き換えない", () => {
+    expect(renderMarkdown("`curl https://example.com`")).toContain(
+      "<code>curl https://example.com</code>",
+    );
+    expect(renderMarkdown("```\ncurl https://example.com\n```")).toContain(
+      "curl https://example.com\n</code>",
+    );
+  });
+
+  it("生の HTML は文字として表示する", () => {
+    const html = renderMarkdown('<img src=x onerror="alert(1)">');
+    expect(html).not.toContain("<img");
+    expect(html).toContain("&lt;img");
+  });
+
+  it("javascript: のリンクは無効にする", () => {
+    expect(renderMarkdown("[x](javascript:alert(1))")).toContain('href="#"');
+  });
+
   it("リンクは別タブで開く", () => {
     expect(renderMarkdown("https://example.com")).toContain(
       'target="_blank" rel="noopener noreferrer"',
