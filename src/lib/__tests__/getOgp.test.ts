@@ -1,10 +1,5 @@
-import { describe, it, expect, vi } from "vite-plus/test";
-
-vi.mock("open-graph-scraper", () => ({
-  default: vi.fn(),
-}));
-
-import { isValidUrl } from "@/lib/getOgp";
+import { afterEach, describe, it, expect, vi } from "vite-plus/test";
+import { getOgpImage, isValidUrl, parseOgpImage } from "@/lib/getOgp";
 
 describe("isValidUrl()", () => {
   describe("許可するURL", () => {
@@ -65,5 +60,78 @@ describe("isValidUrl()", () => {
     ])("%s を拒否する", (url) => {
       expect(isValidUrl(url)).toBe(false);
     });
+  });
+});
+
+describe("parseOgpImage()", () => {
+  const page = "https://example.com/articles/1";
+
+  it.each([
+    ['<meta property="og:image" content="https://cdn.example.com/a.png">'],
+    ["<meta content='https://cdn.example.com/a.png' property='og:image' />"],
+    ['<META data-n-head="1" NAME="og:image" CONTENT="https://cdn.example.com/a.png">'],
+    ["<meta property=og:image content=https://cdn.example.com/a.png>"],
+    ['<meta name="twitter:image" content="https://cdn.example.com/a.png">'],
+  ])("%s から画像 URL を取り出す", (html) => {
+    expect(parseOgpImage(html, page)).toBe("https://cdn.example.com/a.png");
+  });
+
+  it("twitter:image より og:image を優先する", () => {
+    const html =
+      '<meta name="twitter:image" content="/tw.png"><meta property="og:image" content="/og.png">';
+    expect(parseOgpImage(html, page)).toBe("https://example.com/og.png");
+  });
+
+  it("他の属性に > を含む meta があっても読み取れる", () => {
+    const html =
+      '<meta name="description" content="a > b"><meta property="og:image" content="/og.png">';
+    expect(parseOgpImage(html, page)).toBe("https://example.com/og.png");
+  });
+
+  it("URL 内の文字参照を戻す", () => {
+    const html =
+      '<meta property="og:image" content="https://cdn.example.com/a?x=1&amp;y=2&#x26;z=3">';
+    expect(parseOgpImage(html, page)).toBe("https://cdn.example.com/a?x=1&y=2&z=3");
+  });
+
+  it("画像がない場合や http(s) 以外の場合は null を返す", () => {
+    expect(parseOgpImage('<meta property="og:title" content="t">', page)).toBeNull();
+    expect(parseOgpImage('<meta property="og:image" content="">', page)).toBeNull();
+    expect(
+      parseOgpImage('<meta property="og:image" content="javascript:alert(1)">', page),
+    ).toBeNull();
+  });
+});
+
+describe("getOgpImage()", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("同じ URL は一度だけ取得する", async () => {
+    const fetchMock = vi.fn(
+      async () =>
+        new Response('<meta property="og:image" content="https://cdn.example.com/a.png">'),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const url = "https://example.com/cached";
+    expect(await getOgpImage(url)).toBe("https://cdn.example.com/a.png");
+    expect(await getOgpImage(url)).toBe("https://cdn.example.com/a.png");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("取得に失敗した場合は null を返す", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubGlobal("fetch", async () => new Response("", { status: 404 }));
+    expect(await getOgpImage("https://example.com/missing")).toBeNull();
+  });
+
+  it("内部アドレスには接続しない", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await getOgpImage("http://127.0.0.1/")).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
