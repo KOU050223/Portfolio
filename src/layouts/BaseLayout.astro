@@ -7,9 +7,11 @@ import { createPageMetadata, type PageMetadata } from "@/lib/metadata";
 
 interface Props {
   metadata?: PageMetadata;
+  noindex?: boolean;
 }
 
-const { metadata = createPageMetadata({ path: Astro.url.pathname }) } = Astro.props;
+const { metadata = createPageMetadata({ path: Astro.url.pathname }), noindex = false } =
+  Astro.props;
 ---
 
 <!doctype html>
@@ -29,7 +31,9 @@ const { metadata = createPageMetadata({ path: Astro.url.pathname }) } = Astro.pr
     <meta name="creator" content={PROFILE.name} />
     <meta
       name="robots"
-      content="index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1"
+      content={noindex
+        ? "noindex, nofollow"
+        : "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1"}
     />
     <meta name="google-site-verification" content="54b227c7ab084331" />
     <link rel="canonical" href={metadata.canonicalUrl} />
