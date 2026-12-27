@@ -1,6 +1,4 @@
 import { isIP } from "node:net";
-import ogs from "open-graph-scraper";
-import type { OgObject } from "open-graph-scraper/types";
 
 /**
  * SSRF対策: URLがプライベートIPアドレスやローカルホストを指していないか検証する
@@ -57,64 +55,74 @@ export function isValidUrl(url: string): boolean {
   }
 }
 
-// ビルド内の重複リクエストを避けるインメモリキャッシュ
-const ogpCache = new Map<string, Promise<OgObject | null>>();
+const META_TAG_RE = /<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
+const ATTRIBUTE_RE = /([^\s"'=<>/]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g;
+const IMAGE_PROPERTIES = ["og:image", "og:image:url", "og:image:secure_url", "twitter:image"];
 
-async function fetchOgp(url: string): Promise<OgObject | null> {
+function decodeEntities(value: string): string {
+  return value
+    .replace(/&#x([0-9a-f]{1,6});/gi, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)))
+    .replace(/&#(\d{1,7});/g, (_, code: string) => String.fromCharCode(Number(code)))
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&");
+}
+
+/** HTML の meta タグから OGP 画像の絶対 URL を取り出す */
+export function parseOgpImage(html: string, pageUrl: string): string | null {
+  const images = new Map<string, string>();
+  for (const [tag] of html.matchAll(META_TAG_RE)) {
+    const attributes = new Map<string, string>();
+    for (const [, name, double, single, bare] of tag.matchAll(ATTRIBUTE_RE)) {
+      attributes.set(name.toLowerCase(), double ?? single ?? bare);
+    }
+    const property = (attributes.get("property") ?? attributes.get("name"))?.toLowerCase();
+    const content = attributes.get("content")?.trim();
+    if (property && content && !images.has(property)) images.set(property, content);
+  }
+
+  const image = IMAGE_PROPERTIES.map((property) => images.get(property)).find(Boolean);
+  if (!image) return null;
+  try {
+    const { protocol, href } = new URL(decodeEntities(image), pageUrl);
+    return ["http:", "https:"].includes(protocol) ? href : null;
+  } catch {
+    return null;
+  }
+}
+
+// ビルド内の重複リクエストを避けるインメモリキャッシュ
+const ogpImageCache = new Map<string, Promise<string | null>>();
+
+async function fetchOgpImage(url: string): Promise<string | null> {
   if (!isValidUrl(url)) {
     console.error(`[OGP Fetch] Invalid or disallowed URL: ${url}`);
     return null;
   }
 
   try {
-    const { result } = await ogs({
-      url,
-      timeout: 5000, // 5秒のタイムアウト
-      fetchOptions: {
-        headers: {
-          // 一部のサイトで403エラーを回避するためにUser-Agentを設定
-          "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
-        },
+    const response = await fetch(url, {
+      signal: AbortSignal.timeout(5000), // 5秒のタイムアウト
+      headers: {
+        // 一部のサイトで403エラーを回避するためにUser-Agentを設定
+        "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
       },
     });
-
-    if (result.success) {
-      return result;
-    }
-    return null;
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return parseOgpImage(await response.text(), response.url || url);
   } catch (error: unknown) {
-    console.error(`[OGP Fetch] Error fetching OGP for ${url}:`, {
-      message: error instanceof Error ? error.message : "Unknown error",
-      result: error && typeof error === "object" && "result" in error ? error.result : undefined,
-    });
+    console.error(
+      `[OGP Fetch] Error fetching OGP for ${url}:`,
+      error instanceof Error ? error.message : "Unknown error",
+    );
     return null;
   }
-}
-
-export function clearOgpCache(): void {
-  ogpCache.clear();
-}
-
-export async function getOgp(url: string): Promise<OgObject | null> {
-  const cached = ogpCache.get(url);
-  if (cached) return cached;
-
-  const promise = fetchOgp(url);
-  ogpCache.set(url, promise);
-  return promise;
 }
 
 export async function getOgpImage(url: string): Promise<string | null> {
-  try {
-    const ogp = await getOgp(url);
-    if (ogp?.ogImage && ogp.ogImage.length > 0) {
-      // ogImage[0]がオブジェクトか文字列かを判定
-      const image = ogp.ogImage[0];
-      return typeof image === "string" ? image : image.url;
-    }
-    return null;
-  } catch (error) {
-    console.error("[OGP Fetch] Error extracting OGP image:", error);
-    return null;
-  }
+  const cached = ogpImageCache.get(url);
+  if (cached) return cached;
+
+  const promise = fetchOgpImage(url);
+  ogpImageCache.set(url, promise);
+  return promise;
 }
