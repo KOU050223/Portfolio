@@ -1,0 +1,78 @@
+---
+import { Download } from "@lucide/astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Button from "@/components/ui/Button.astro";
+import { createPageMetadata } from "@/lib/metadata";
+
+const metadata = createPageMetadata({
+  path: "/fk",
+  title: "ダウンロード",
+  description: "パスワードをお持ちの方向けのダウンロードページです。",
+});
+---
+
+<BaseLayout metadata={metadata} noindex>
+  <div class="container mx-auto px-4 py-24 max-w-md">
+    <h1 class="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-4">ダウンロード</h1>
+    <p class="text-gray-600 dark:text-gray-300 mb-8">
+      Windows 用のゲームです（zip、約 201MB）。受け取ったパスワードを入力してください。
+    </p>
+
+    <form id="download-form" class="space-y-4">
+      <label for="password" class="block text-sm font-medium text-gray-900 dark:text-white">
+        パスワード
+      </label>
+      <input
+        id="password"
+        type="password"
+        required
+        autocomplete="off"
+        aria-describedby="download-status"
+        class="w-full h-10 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 text-gray-900 dark:text-white"
+      />
+      <Button type="submit" size="lg" class="w-full">
+        <Download class="w-4 h-4" />
+        <span>ダウンロード</span>
+      </Button>
+      <p
+        id="download-status"
+        role="status"
+        class="min-h-6 text-sm text-gray-700 dark:text-gray-300"
+      >
+      </p>
+    </form>
+
+    <p class="mt-8 text-sm text-gray-600 dark:text-gray-300">
+      zip をすべて展開してから Game.exe を開いてください。詳しい遊び方は README.txt にあります。
+    </p>
+  </div>
+</BaseLayout>
+
+<script>
+  import { resolveDownloadUrl } from "@/lib/gatedDownload";
+
+  const DOWNLOAD = {
+    baseUrl: "https://pub-5d51941f324c4024b312562c691d9780.r2.dev",
+    id: "fk-daiquest",
+    file: "fk-daiquest-v1.0.zip",
+    check: "d680d66bcbd02cde9cbba73a0997275c10e01518a04403efe32073daebd5fc48",
+  };
+
+  const form = document.querySelector<HTMLFormElement>("#download-form");
+  const input = document.querySelector<HTMLInputElement>("#password");
+  const status = document.querySelector<HTMLElement>("#download-status");
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!input || !status) return;
+
+    const url = await resolveDownloadUrl(DOWNLOAD, input.value);
+    if (!url) {
+      status.textContent = "パスワードが違います。";
+      input.select();
+      return;
+    }
+    status.textContent = "ダウンロードを開始しました。";
+    window.location.assign(url);
+  });
+</script>
