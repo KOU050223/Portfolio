@@ -1,10 +1,15 @@
-name: CI Pipeline
+name: CI
 
 on:
-  push:
-    branches: [develop]
   pull_request:
-    branches: [main, develop]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 env:
   # vp check の型チェックバックエンド(tsrs-lint)が tsconfig の contentMappers を受け付けるための opt-in
@@ -12,54 +17,33 @@ env:
   TSRS_LINT_RUN_EXTERNAL_CODE: "1"
 
 jobs:
-  test-and-build:
+  check:
     runs-on: ubuntu-latest
-
-    strategy:
-      matrix:
-        node-version: [24]
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
 
-      - name: Setup Vite+ (Node.js ${{ matrix.node-version }})
+      - name: Setup Vite+
         uses: voidzero-dev/setup-vp@v1.23.1
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version-file: .nvmrc
           cache: true
 
-      - name: Run Vite+ check (format, lint, typecheck)
+      - name: Check format, lint and types
         run: vp check
 
-      - name: Run Astro type check
+      - name: Check Astro types
         run: vp run typecheck
 
       - name: Run unit tests
         run: vp test run
 
-      - name: Build application (PR)
-        if: github.event_name == 'pull_request'
+      # Notion の認証情報なしでもビルドできることを確かめる。実データでのビルドは preview.yml で行う
+      - name: Build
         run: vp run build
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build application (push)
-        if: github.event_name != 'pull_request'
-        run: vp run build
-        env:
-          NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
-          NOTION_PROJECTS_DATA_SOURCE_ID: ${{ secrets.NOTION_PROJECTS_DATA_SOURCE_ID }}
-          NOTION_CAREER_DATA_SOURCE_ID: ${{ secrets.NOTION_CAREER_DATA_SOURCE_ID }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Validate Wrangler packaging
         run: vp exec wrangler deploy --dry-run
-
-      - name: Upload build artifacts
-        if: matrix.node-version == 24
-        uses: actions/upload-artifact@v5
-        with:
-          name: build-files
-          path: dist/
-          retention-days: 7
