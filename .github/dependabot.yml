@@ -1,38 +1,31 @@
+# 脆弱性の修正だけを PR にする。通常のバージョン更新は open-pull-requests-limit: 0 で止める。
+# リポジトリ設定の Dependabot alerts と security updates が有効でないと動かない。
 version: 2
 updates:
-  # npm dependencies - セキュリティアップデートのみ
-  - package-ecosystem: "npm"
-    directory: "/"
+  - package-ecosystem: npm
+    directory: /
     schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "09:00"
-    open-pull-requests-limit: 0 # 通常のバージョン更新を無効化、セキュリティアップデートは引き続き作成される
-    reviewers:
-      - "KOU050223"
-    assignees:
-      - "KOU050223"
+      interval: weekly
+    open-pull-requests-limit: 0
+    groups:
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
+    assignees: [KOU050223]
+    labels: [dependencies, security]
     commit-message:
-      prefix: "deps"
-      prefix-development: "deps-dev"
-      include: "scope"
-    labels:
-      - "dependencies"
-      - "security"
+      prefix: deps
 
-  # GitHub Actions - セキュリティアップデートのみ
-  - package-ecosystem: "github-actions"
-    directory: "/"
+  - package-ecosystem: github-actions
+    directory: /
     schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "09:00"
-    open-pull-requests-limit: 0 # 通常のバージョン更新を無効化、セキュリティアップデートは引き続き作成される
-    reviewers:
-      - "KOU050223"
+      interval: weekly
+    open-pull-requests-limit: 0
+    groups:
+      actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
+    assignees: [KOU050223]
+    labels: [dependencies, security]
     commit-message:
-      prefix: "ci"
-      include: "scope"
-    labels:
-      - "github-actions"
-      - "security"
+      prefix: ci

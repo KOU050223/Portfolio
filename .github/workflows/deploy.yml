@@ -28,7 +28,7 @@ jobs:
       - name: Setup Vite+
         uses: voidzero-dev/setup-vp@v1.23.1
         with:
-          node-version: "24"
+          node-version-file: .nvmrc
           cache: true
 
       - name: Run quality checks
