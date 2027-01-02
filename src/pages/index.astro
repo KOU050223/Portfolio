@@ -134,9 +134,7 @@ const personJsonLd = JSON.stringify({
     <section class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
       <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-xl text-center">
         <Code class="w-8 h-8 text-blue-600 dark:text-blue-400 mx-auto mb-3" />
-        <div class="text-2xl font-bold text-gray-900 dark:text-white">
-          {projects.length}+
-        </div>
+        <div class="text-2xl font-bold text-gray-900 dark:text-white">{projects.length}+</div>
         <div class="text-sm text-gray-600 dark:text-gray-300">プロジェクト</div>
       </div>
       <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-xl text-center">
@@ -151,9 +149,7 @@ const personJsonLd = JSON.stringify({
       </div>
       <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-xl text-center">
         <Star class="w-8 h-8 text-blue-600 dark:text-blue-400 mx-auto mb-3" />
-        <div class="text-2xl font-bold text-gray-900 dark:text-white">
-          {totalSkillsCount}+
-        </div>
+        <div class="text-2xl font-bold text-gray-900 dark:text-white">{totalSkillsCount}+</div>
         <div class="text-sm text-gray-600 dark:text-gray-300">技術スタック</div>
       </div>
     </section>
@@ -209,33 +205,31 @@ const personJsonLd = JSON.stringify({
         </Button>
       </div>
       <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {
-          latestProjects.map((project) => (
-            <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-6 hover:shadow-lg transition-shadow">
-              <div class="space-y-3">
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white line-clamp-1">
-                  {project.title}
-                </h3>
-                <p class="text-sm text-gray-600 dark:text-gray-300 line-clamp-2">
-                  {project.description}
-                </p>
-                <div class="flex flex-wrap gap-2">
-                  {project.skills.slice(0, 3).map((skill) => (
-                    <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 text-xs rounded">
-                      {skill}
-                    </span>
-                  ))}
-                  {project.skills.length > 3 && (
-                    <span class="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs rounded">
-                      +{project.skills.length - 3}
-                    </span>
-                  )}
-                </div>
-                <p class="text-xs text-gray-500 dark:text-gray-400">{project.date}</p>
+        {latestProjects.map((project) => (
+          <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-6 hover:shadow-lg transition-shadow">
+            <div class="space-y-3">
+              <h3 class="text-lg font-semibold text-gray-900 dark:text-white line-clamp-1">
+                {project.title}
+              </h3>
+              <p class="text-sm text-gray-600 dark:text-gray-300 line-clamp-2">
+                {project.description}
+              </p>
+              <div class="flex flex-wrap gap-2">
+                {project.skills.slice(0, 3).map((skill) => (
+                  <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 text-xs rounded">
+                    {skill}
+                  </span>
+                ))}
+                {project.skills.length > 3 && (
+                  <span class="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 text-xs rounded">
+                    +{project.skills.length - 3}
+                  </span>
+                )}
               </div>
+              <p class="text-xs text-gray-500 dark:text-gray-400">{project.date}</p>
             </div>
-          ))
-        }
+          </div>
+        ))}
       </div>
     </section>
 
@@ -254,60 +248,56 @@ const personJsonLd = JSON.stringify({
         </Button>
       </div>
       <div class="space-y-4">
-        {
-          latestCareer.map((item) => (
-            <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-6">
-              <div class="flex flex-col md:flex-row gap-4">
-                <div class="md:w-24 flex-shrink-0">
-                  <span class="text-sm font-semibold text-blue-600 dark:text-blue-400">
-                    {item.date}
-                  </span>
-                </div>
-                <div class="flex-1">
-                  <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                    {item.title}
-                  </h3>
-                  <p class="text-sm text-gray-600 dark:text-gray-300 mb-2">{item.description}</p>
-                  {item.type && (
-                    <div class="flex flex-wrap gap-1">
-                      {splitTags(item.type).map((tag) => (
-                        <span class="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 text-xs rounded">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
+        {latestCareer.map((item) => (
+          <div class="bg-gray-50 dark:bg-gray-800 rounded-xl p-6">
+            <div class="flex flex-col md:flex-row gap-4">
+              <div class="md:w-24 flex-shrink-0">
+                <span class="text-sm font-semibold text-blue-600 dark:text-blue-400">
+                  {item.date}
+                </span>
+              </div>
+              <div class="flex-1">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                  {item.title}
+                </h3>
+                <p class="text-sm text-gray-600 dark:text-gray-300 mb-2">{item.description}</p>
+                {item.type && (
+                  <div class="flex flex-wrap gap-1">
+                    {splitTags(item.type).map((tag) => (
+                      <span class="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 text-xs rounded">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
-          ))
-        }
+          </div>
+        ))}
       </div>
     </section>
 
     <!-- クイックナビゲーション -->
     <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-      {
-        quickLinks.map((link) => {
-          const Icon = link.icon;
-          return (
-            <a href={link.href} class="group">
-              <div class="h-full bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm p-5 hover:shadow-lg hover:-translate-y-0.5 hover:border-blue-400 dark:hover:border-blue-500 transition-all duration-200">
-                <div class="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center mb-3">
-                  <Icon class="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                </div>
-                <h3 class="flex items-center justify-between text-base font-semibold text-gray-900 dark:text-white mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                  {link.label}
-                  <ArrowRight class="w-4 h-4 text-gray-300 dark:text-gray-600 group-hover:text-blue-600 dark:group-hover:text-blue-400 group-hover:translate-x-0.5 transition-all" />
-                </h3>
-                <p class="text-gray-500 dark:text-gray-400 text-xs leading-relaxed">
-                  {link.description}
-                </p>
+      {quickLinks.map((link) => {
+        const Icon = link.icon;
+        return (
+          <a href={link.href} class="group">
+            <div class="h-full bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm p-5 hover:shadow-lg hover:-translate-y-0.5 hover:border-blue-400 dark:hover:border-blue-500 transition-all duration-200">
+              <div class="w-10 h-10 rounded-lg bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center mb-3">
+                <Icon class="w-5 h-5 text-blue-600 dark:text-blue-400" />
               </div>
-            </a>
-          );
-        })
-      }
+              <h3 class="flex items-center justify-between text-base font-semibold text-gray-900 dark:text-white mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                {link.label}
+                <ArrowRight class="w-4 h-4 text-gray-300 dark:text-gray-600 group-hover:text-blue-600 dark:group-hover:text-blue-400 group-hover:translate-x-0.5 transition-all" />
+              </h3>
+              <p class="text-gray-500 dark:text-gray-400 text-xs leading-relaxed">
+                {link.description}
+              </p>
+            </div>
+          </a>
+        );
+      })}
     </section>
   </div>
 </BaseLayout>

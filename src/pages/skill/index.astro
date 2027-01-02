@@ -40,8 +40,7 @@ const tiers = [
 const metadata = createPageMetadata({
   path: "/skill",
   title: "技術スタック",
-  description:
-    "ウオミーの技術スタック。今よく使う技術と、LAPRASの技術力スコアを紹介。",
+  description: "ウオミーの技術スタック。今よく使う技術と、LAPRASの技術力スコアを紹介。",
   keywords: [
     "技術スタック",
     "スキル",
@@ -72,35 +71,31 @@ const profileClass =
     <h1 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-8">技術スタック</h1>
 
     <div class="space-y-8">
-      {
-        projects.length + career.length > 0 && (
-          <section class={cardClass}>
-            <h2 class={headingClass}>触れる技術</h2>
-            <p class={mutedClass}>
-              押すと、使った作品を一覧で見られます。
-            </p>
-            {tiers.map(
-              ({ heading, note, techs, size }) =>
-                techs.length > 0 && (
-                  <div class="mt-6">
-                    <h3 class="font-semibold text-gray-900 dark:text-white">{heading}</h3>
-                    <p class={noteClass}>※ {note}</p>
-                    <TechChips techs={techs} size={size} />
-                  </div>
-                ),
-            )}
-            {techStack.once.length > 0 && (
-              <details class="mt-6">
-                <summary class={`cursor-pointer ${mutedClass}`}>
-                  一度だけ触った技術（{techStack.once.length}）
-                </summary>
-                <p class={noteClass}>※ これまでの作品と経歴で、1回だけ使った技術</p>
-                <TechChips techs={techStack.once} size="sm" />
-              </details>
-            )}
-          </section>
-        )
-      }
+      {projects.length + career.length > 0 && (
+        <section class={cardClass}>
+          <h2 class={headingClass}>触れる技術</h2>
+          <p class={mutedClass}>押すと、使った作品を一覧で見られます。</p>
+          {tiers.map(
+            ({ heading, note, techs, size }) =>
+              techs.length > 0 && (
+                <div class="mt-6">
+                  <h3 class="font-semibold text-gray-900 dark:text-white">{heading}</h3>
+                  <p class={noteClass}>※ {note}</p>
+                  <TechChips techs={techs} size={size} />
+                </div>
+              ),
+          )}
+          {techStack.once.length > 0 && (
+            <details class="mt-6">
+              <summary class={`cursor-pointer ${mutedClass}`}>
+                一度だけ触った技術（{techStack.once.length}）
+              </summary>
+              <p class={noteClass}>※ これまでの作品と経歴で、1回だけ使った技術</p>
+              <TechChips techs={techStack.once} size="sm" />
+            </details>
+          )}
+        </section>
+      )}
 
       <nav aria-label="外部サービスのプロフィール" class="grid gap-4 sm:grid-cols-3">
         <a href="/skill/github" class={profileClass}>
@@ -115,11 +110,9 @@ const profileClass =
           <span>
             <span class="block font-semibold">LAPRAS</span>
             <span class={mutedClass}>
-              {
-                lapras
-                  ? `技術力 ${lapras.techScore.toFixed(2)}${lapras.topPercent === null ? "" : `（上位${lapras.topPercent.toFixed(1)}%）`}`
-                  : "技術力スコア"
-              }
+              {lapras
+                ? `技術力 ${lapras.techScore.toFixed(2)}${lapras.topPercent === null ? "" : `（上位${lapras.topPercent.toFixed(1)}%）`}`
+                : "技術力スコア"}
             </span>
           </span>
         </a>

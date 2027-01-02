@@ -25,31 +25,26 @@ const iconClass = { lg: "h-9 w-9 sm:h-10 sm:w-10", md: "h-7 w-7", sm: "h-5 w-5" 
 ---
 
 <ul class={listClass}>
-  {
-    items.map(({ name, href, icon }) => (
-      <li class={cn("min-w-0", size === "lg" && "max-lg:last:odd:col-span-2")}>
-        <a
-          href={href}
-          class={cn(
-            linkClass,
-            "transition-colors hover:text-blue-600 dark:hover:text-blue-400",
-          )}
-        >
-          {icon && (
-            <svg
-              viewBox={icon.viewBox}
-              class={cn(
-                "shrink-0",
-                iconClass,
-                icon.needsBackdrop && "dark:rounded dark:bg-white dark:p-0.5",
-              )}
-              aria-hidden="true"
-              set:html={icon.body}
-            />
-          )}
-          <span class="min-w-0 break-words">{name}</span>
-        </a>
-      </li>
-    ))
-  }
+  {items.map(({ name, href, icon }) => (
+    <li class={cn("min-w-0", size === "lg" && "max-lg:last:odd:col-span-2")}>
+      <a
+        href={href}
+        class={cn(linkClass, "transition-colors hover:text-blue-600 dark:hover:text-blue-400")}
+      >
+        {icon && (
+          <svg
+            viewBox={icon.viewBox}
+            class={cn(
+              "shrink-0",
+              iconClass,
+              icon.needsBackdrop && "dark:rounded dark:bg-white dark:p-0.5",
+            )}
+            aria-hidden="true"
+            set:html={icon.body}
+          />
+        )}
+        <span class="min-w-0 break-words">{name}</span>
+      </a>
+    </li>
+  ))}
 </ul>

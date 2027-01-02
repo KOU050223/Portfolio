@@ -87,56 +87,54 @@ const metadata = createPageMetadata({
     </div>
 
     <div class="grid gap-6 md:grid-cols-2">
-      {
-        hobbies.map((hobby) => (
-          <div
-            class={`bg-white dark:bg-gray-900 rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow ${
-              hobby.featured ? "ring-2 ring-blue-500/50" : ""
-            }`}
-          >
-            <div class="flex items-start space-x-4">
-              <div class="text-4xl">{hobby.icon}</div>
-              <div class="flex-1">
-                <div class="flex items-center gap-2 mb-3">
-                  <h3 class="text-xl font-semibold text-gray-900 dark:text-white">{hobby.title}</h3>
-                  {hobby.featured && (
-                    <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 text-xs rounded">
-                      特に好き
-                    </span>
-                  )}
-                </div>
-                <p class="text-gray-600 dark:text-gray-300 leading-relaxed mb-3">
-                  {hobby.description}
-                </p>
-                {hobby.link && (
-                  <a
-                    href={hobby.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex items-center text-blue-600 dark:text-blue-400 hover:underline text-sm"
-                  >
-                    {hobby.linkText} →
-                  </a>
-                )}
-                {hobby.links && (
-                  <div class="space-y-1">
-                    {hobby.links.map((link) => (
-                      <a
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="block text-blue-600 dark:text-blue-400 hover:underline text-sm"
-                      >
-                        {link.text} →
-                      </a>
-                    ))}
-                  </div>
+      {hobbies.map((hobby) => (
+        <div
+          class={`bg-white dark:bg-gray-900 rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow ${
+            hobby.featured ? "ring-2 ring-blue-500/50" : ""
+          }`}
+        >
+          <div class="flex items-start space-x-4">
+            <div class="text-4xl">{hobby.icon}</div>
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-3">
+                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">{hobby.title}</h3>
+                {hobby.featured && (
+                  <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 text-xs rounded">
+                    特に好き
+                  </span>
                 )}
               </div>
+              <p class="text-gray-600 dark:text-gray-300 leading-relaxed mb-3">
+                {hobby.description}
+              </p>
+              {hobby.link && (
+                <a
+                  href={hobby.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center text-blue-600 dark:text-blue-400 hover:underline text-sm"
+                >
+                  {hobby.linkText} →
+                </a>
+              )}
+              {hobby.links && (
+                <div class="space-y-1">
+                  {hobby.links.map((link) => (
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="block text-blue-600 dark:text-blue-400 hover:underline text-sm"
+                    >
+                      {link.text} →
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
-        ))
-      }
+        </div>
+      ))}
     </div>
 
     <!-- 好きなアーティスト -->
@@ -146,13 +144,11 @@ const metadata = createPageMetadata({
         好きなアーティスト
       </h2>
       <div class="flex flex-wrap gap-2">
-        {
-          favoriteArtists.map((artist) => (
-            <span class="px-3 py-2 bg-gradient-to-r from-purple-100 to-pink-100 dark:from-purple-900/30 dark:to-pink-900/30 text-purple-800 dark:text-purple-200 rounded-full text-sm font-medium">
-              {artist}
-            </span>
-          ))
-        }
+        {favoriteArtists.map((artist) => (
+          <span class="px-3 py-2 bg-gradient-to-r from-purple-100 to-pink-100 dark:from-purple-900/30 dark:to-pink-900/30 text-purple-800 dark:text-purple-200 rounded-full text-sm font-medium">
+            {artist}
+          </span>
+        ))}
       </div>
     </div>
   </div>

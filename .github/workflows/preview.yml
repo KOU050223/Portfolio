@@ -13,9 +13,13 @@ concurrency:
   group: pr-preview-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+# Dependabot とフォークの PR には Notion と Cloudflare の認証情報が渡らないため、プレビューを作らない
 jobs:
   deploy-preview:
-    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
 
     steps:
@@ -25,7 +29,7 @@ jobs:
       - name: Setup Vite+
         uses: voidzero-dev/setup-vp@v1.23.1
         with:
-          node-version: "24"
+          node-version-file: .nvmrc
           cache: true
 
       - name: Build Astro static site
@@ -46,7 +50,7 @@ jobs:
           COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -o pipefail
-          OUTPUT=$(npx wrangler preview \
+          OUTPUT=$(vp exec wrangler preview \
             --name "pr-${PR_NUMBER}" \
             --message "PR #${PR_NUMBER} (${COMMIT_SHA:0:7})" \
             --json)
@@ -122,7 +126,10 @@ jobs:
             }
 
   cleanup-preview:
-    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
 
     steps:
@@ -132,7 +139,7 @@ jobs:
       - name: Setup Vite+
         uses: voidzero-dev/setup-vp@v1.23.1
         with:
-          node-version: "24"
+          node-version-file: .nvmrc
           cache: true
 
       - name: Delete Cloudflare Workers Preview

@@ -12,16 +12,7 @@ const metadata = createPageMetadata({
   title: "記事",
   description:
     "ウオミーが Qiita、note、sizu.me に投稿した技術記事・ブログ記事の一覧。開発で得た知見や学びを発信しています。",
-  keywords: [
-    "記事",
-    "ブログ",
-    "技術記事",
-    "Qiita",
-    "note",
-    "sizu.me",
-    "執筆",
-    "エンジニア",
-  ],
+  keywords: ["記事", "ブログ", "技術記事", "Qiita", "note", "sizu.me", "執筆", "エンジニア"],
   twitterDescription: "ウオミーが Qiita、note、sizu.me に投稿した技術記事・ブログ記事の一覧。",
 });
 ---
@@ -35,19 +26,17 @@ const metadata = createPageMetadata({
       </p>
     </div>
 
-    {
-      articles.length > 0 ? (
-        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-10">
-          {articles.map((article) => (
-            <ArticleCard article={article} />
-          ))}
-        </div>
-      ) : (
-        <p class="text-gray-600 dark:text-gray-300 mb-10">
-          新着記事を表示できませんでした。各サービスのページからご覧ください。
-        </p>
-      )
-    }
+    {articles.length > 0 ? (
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-10">
+        {articles.map((article) => (
+          <ArticleCard article={article} />
+        ))}
+      </div>
+    ) : (
+      <p class="text-gray-600 dark:text-gray-300 mb-10">
+        新着記事を表示できませんでした。各サービスのページからご覧ください。
+      </p>
+    )}
 
     <ArticleSourceLinks />
   </div>

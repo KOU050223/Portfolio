@@ -1,0 +1,29 @@
+name: Dependency Audit
+
+# 依存を変える PR だけを止める。既存の依存に新しく見つかった脆弱性は Dependabot が PR にする
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - package.json
+      - package-lock.json
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          node-version-file: .nvmrc
+          cache: true
+
+      - name: Audit dependencies
+        run: vp pm audit -- --audit-level=moderate
