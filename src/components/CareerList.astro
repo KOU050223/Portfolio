@@ -34,93 +34,87 @@ const inactiveClasses = buttonVariants({ variant: "outline", size: "sm" }) + " t
   <div class="mb-6">
     <div class="flex items-center gap-2 mb-3">
       <Funnel class="w-4 h-4 text-gray-600 dark:text-gray-300" />
-      <span class="text-sm font-medium text-gray-600 dark:text-gray-300">
-        カテゴリで絞り込み:
-      </span>
+      <span class="text-sm font-medium text-gray-600 dark:text-gray-300">カテゴリで絞り込み:</span>
     </div>
     <div class="flex flex-wrap gap-2">
-      {
-        allTags.map((tag) => (
-          <Button
-            variant={tag === "すべて" ? "default" : "outline"}
-            size="sm"
-            class="text-xs"
-            data-filter-btn={tag}
-            aria-pressed={tag === "すべて" ? "true" : "false"}
-          >
-            <span>{tag}</span>
-            {tag !== "すべて" && <X class="w-3 h-3 ml-1 hidden" data-filter-clear-icon />}
-          </Button>
-        ))
-      }
+      {allTags.map((tag) => (
+        <Button
+          variant={tag === "すべて" ? "default" : "outline"}
+          size="sm"
+          class="text-xs"
+          data-filter-btn={tag}
+          aria-pressed={tag === "すべて" ? "true" : "false"}
+        >
+          <span>{tag}</span>
+          {tag !== "すべて" && <X class="w-3 h-3 ml-1 hidden" data-filter-clear-icon />}
+        </Button>
+      ))}
     </div>
     <div data-filter-status class="hidden mt-3 text-sm text-gray-600 dark:text-gray-300"></div>
   </div>
 
   <!-- キャリア一覧 -->
   <div class="space-y-6">
-    {
-      career.map((item) => {
-        const displayDate = item.endDate ? `${item.date} 〜 ${item.endDate}` : item.date;
-        const tags = item.type ? splitTags(item.type) : [];
+    {career.map((item) => {
+      const displayDate = item.endDate ? `${item.date} 〜 ${item.endDate}` : item.date;
+      const tags = item.type ? splitTags(item.type) : [];
 
-        return (
-          <a
-            href={`/career/${item.id}`}
-            data-career-item
-            data-career-tags={JSON.stringify(tags)}
-            class="block bg-white dark:bg-gray-900 rounded-xl shadow-lg p-6 hover:shadow-xl transition-all hover:scale-[1.01] group"
-          >
-            <div class="flex flex-col md:flex-row gap-4">
-              <div class="md:w-32 flex-shrink-0">
-                <div class="flex items-start space-x-2 text-sm font-semibold text-blue-600 dark:text-blue-400">
-                  <Calendar class="w-4 h-4 mt-0.5" />
-                  <span>{displayDate}</span>
+      return (
+        <a
+          href={`/career/${item.id}`}
+          data-career-item
+          data-career-tags={JSON.stringify(tags)}
+          class="block bg-white dark:bg-gray-900 rounded-xl shadow-lg p-6 hover:shadow-xl transition-all hover:scale-[1.01] group"
+        >
+          <div class="flex flex-col md:flex-row gap-4">
+            <div class="md:w-32 flex-shrink-0">
+              <div class="flex items-start space-x-2 text-sm font-semibold text-blue-600 dark:text-blue-400">
+                <Calendar class="w-4 h-4 mt-0.5" />
+                <span>{displayDate}</span>
+              </div>
+              {item.location && (
+                <div class="flex items-start space-x-2 text-xs text-gray-500 dark:text-gray-400 mt-2">
+                  <MapPin class="w-3 h-3 mt-0.5" />
+                  <span>{item.location}</span>
                 </div>
-                {item.location && (
-                  <div class="flex items-start space-x-2 text-xs text-gray-500 dark:text-gray-400 mt-2">
-                    <MapPin class="w-3 h-3 mt-0.5" />
-                    <span>{item.location}</span>
-                  </div>
+              )}
+            </div>
+            <div class="flex-1">
+              <div class="flex items-start justify-between">
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                  {item.title}
+                </h3>
+                <ArrowRight class="w-5 h-5 text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors flex-shrink-0 ml-2" />
+              </div>
+              <p class="text-gray-600 dark:text-gray-300 text-sm mb-3 leading-relaxed line-clamp-2">
+                {item.description}
+              </p>
+              <div class="flex flex-wrap gap-2">
+                {tags.map((tag) => (
+                  <span class="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 text-xs rounded">
+                    {tag}
+                  </span>
+                ))}
+                {item.skills.length > 0 && (
+                  <>
+                    {item.skills.slice(0, 3).map((skill) => (
+                      <span class="px-2 py-1 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 text-xs rounded">
+                        {skill}
+                      </span>
+                    ))}
+                    {item.skills.length > 3 && (
+                      <span class="px-2 py-1 text-gray-500 dark:text-gray-400 text-xs">
+                        +{item.skills.length - 3}
+                      </span>
+                    )}
+                  </>
                 )}
               </div>
-              <div class="flex-1">
-                <div class="flex items-start justify-between">
-                  <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                    {item.title}
-                  </h3>
-                  <ArrowRight class="w-5 h-5 text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors flex-shrink-0 ml-2" />
-                </div>
-                <p class="text-gray-600 dark:text-gray-300 text-sm mb-3 leading-relaxed line-clamp-2">
-                  {item.description}
-                </p>
-                <div class="flex flex-wrap gap-2">
-                  {tags.map((tag) => (
-                    <span class="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200 text-xs rounded">
-                      {tag}
-                    </span>
-                  ))}
-                  {item.skills.length > 0 && (
-                    <>
-                      {item.skills.slice(0, 3).map((skill) => (
-                        <span class="px-2 py-1 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 text-xs rounded">
-                          {skill}
-                        </span>
-                      ))}
-                      {item.skills.length > 3 && (
-                        <span class="px-2 py-1 text-gray-500 dark:text-gray-400 text-xs">
-                          +{item.skills.length - 3}
-                        </span>
-                      )}
-                    </>
-                  )}
-                </div>
-              </div>
             </div>
-          </a>
-        );
-      })
-    }
+          </div>
+        </a>
+      );
+    })}
     <div data-filter-empty class="hidden text-center text-gray-600 dark:text-gray-300 py-8"></div>
   </div>
 </div>

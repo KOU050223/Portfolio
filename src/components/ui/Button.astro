@@ -24,14 +24,12 @@ const {
 const classes = cn(buttonVariants({ variant, size }), className);
 ---
 
-{
-  href ? (
-    <a href={href} target={target} rel={rel} class={classes} {...rest}>
-      <slot />
-    </a>
-  ) : (
-    <button type={type} class={classes} {...rest}>
-      <slot />
-    </button>
-  )
-}
+{href ? (
+  <a href={href} target={target} rel={rel} class={classes} {...rest}>
+    <slot />
+  </a>
+) : (
+  <button type={type} class={classes} {...rest}>
+    <slot />
+  </button>
+)}

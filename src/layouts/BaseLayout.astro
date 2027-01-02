@@ -31,9 +31,11 @@ const { metadata = createPageMetadata({ path: Astro.url.pathname }), noindex = f
     <meta name="creator" content={PROFILE.name} />
     <meta
       name="robots"
-      content={noindex
-        ? "noindex, nofollow"
-        : "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1"}
+      content={
+        noindex
+          ? "noindex, nofollow"
+          : "index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1"
+      }
     />
     <meta name="google-site-verification" content="54b227c7ab084331" />
     <link rel="canonical" href={metadata.canonicalUrl} />
