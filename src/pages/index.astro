@@ -13,12 +13,14 @@ import {
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import Button from "@/components/ui/Button.astro";
 import ArticlesSection from "@/components/ArticlesSection.astro";
+import TechChips from "@/components/TechChips.astro";
 import { getProjects, getCareer } from "@/lib/notion";
 import { getLatestArticles } from "@/lib/articles";
 import { splitTags } from "@/lib/utils";
 import { createPageMetadata } from "@/lib/metadata";
 import { PROFILE } from "@/lib/profile";
-import { skillCategories, getLevelPercentage, getSkillColor } from "@/data/skills";
+import { formatLearningPeriod } from "@/lib/learningPeriod";
+import { buildTechStack } from "@/lib/techStack";
 
 const quickLinks = [
   {
@@ -43,7 +45,7 @@ const quickLinks = [
     href: "/skill",
     icon: Settings,
     label: "技術スタック",
-    description: "技術とスキルレベル",
+    description: "今使っている技術とスコア",
   },
   {
     href: "/hobby",
@@ -62,23 +64,8 @@ const [projects, career, articles] = await Promise.all([
 const latestProjects = projects.slice(0, 3);
 const latestCareer = career.slice(0, 3);
 
-const allSkills = skillCategories.flatMap((category) => category.skills);
-const seen = new Set<string>();
-const mainSkills = allSkills
-  .filter((skill) => {
-    if (seen.has(skill.name) || skill.level === "初級") return false;
-    seen.add(skill.name);
-    return true;
-  })
-  .slice(0, 6)
-  .map((skill) => ({
-    name: skill.name,
-    level: getLevelPercentage(skill.level),
-    color: getSkillColor(skill.name),
-    icons: skill.icons,
-  }));
-
-const totalSkillsCount = new Set(allSkills.map((skill) => skill.name)).size;
+const techStack = buildTechStack(projects, career);
+const totalSkillsCount = Object.values(techStack).flat().length;
 
 const metadata = createPageMetadata({
   path: "/",
@@ -157,7 +144,7 @@ const personJsonLd = JSON.stringify({
       </div>
       <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-xl text-center">
         <GraduationCap class="w-8 h-8 text-blue-600 dark:text-blue-400 mx-auto mb-3" />
-        <div class="text-2xl font-bold text-gray-900 dark:text-white">1.5年</div>
+        <div class="text-2xl font-bold text-gray-900 dark:text-white">{formatLearningPeriod()}</div>
         <div class="text-sm text-gray-600 dark:text-gray-300">学習期間</div>
       </div>
       <div class="bg-gray-50 dark:bg-gray-800 p-6 rounded-xl text-center">
@@ -193,27 +180,9 @@ const personJsonLd = JSON.stringify({
         <Star class="inline w-6 h-6 mr-3 text-blue-600 dark:text-blue-400" />
         技術スタック
       </h2>
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
-        {mainSkills.map((skill) => (
-          <div class="flex flex-col items-center text-center space-y-3">
-            <div class="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
-              <img
-                src={`https://skillicons.dev/icons?i=${skill.icons}`}
-                alt={skill.name}
-                width="40"
-                height="40"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-            <div class="space-y-1">
-              <p class="font-medium text-gray-900 dark:text-white text-sm">{skill.name}</p>
-              <span class="inline-block px-2 py-1 rounded text-xs bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200">
-                {skill.level === 75 ? "中級" : "上級"}
-              </span>
-            </div>
-          </div>
-        ))}
+      <div class="space-y-4">
+        <TechChips techs={techStack.main} size="lg" />
+        <TechChips techs={techStack.frequent} size="md" />
       </div>
       <div class="flex justify-center mt-8">
         <Button href="/skill" variant="outline" size="default" class="flex items-center space-x-2">

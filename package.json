@@ -24,6 +24,8 @@
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
+    "@iconify-json/logos": "^1.2.21",
+    "@iconify-json/skill-icons": "^1.2.4",
     "@lucide/astro": "^1.93.0",
     "@notionhq/client": "^5.11.1",
     "@resvg/resvg-js": "^2.6.2",

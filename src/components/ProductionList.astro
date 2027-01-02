@@ -14,12 +14,20 @@ interface Props {
 const { projects } = Astro.props;
 ---
 
+<div data-production-filter hidden class="mb-6 flex flex-wrap items-center gap-3">
+  <p role="status" class="text-gray-900 dark:text-white"></p>
+  <Button href="/production" variant="outline" size="sm">すべての作品を見る</Button>
+</div>
+
 <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
   {projects.map((project) => {
     const videoId = project.youtubeUrl ? extractYouTubeId(project.youtubeUrl) : null;
 
     return (
-      <div class="bg-white dark:bg-gray-900 rounded-xl shadow-lg p-6 hover:shadow-xl transition-all duration-200 transform hover:scale-[1.02] relative">
+      <div
+        data-production-skills={JSON.stringify(project.skills)}
+        class="bg-white dark:bg-gray-900 rounded-xl shadow-lg p-6 hover:shadow-xl transition-all duration-200 transform hover:scale-[1.02] relative"
+      >
         {/* サムネイル表示 */}
         {project.ogpImage ? (
           <div class="h-48 rounded-lg mb-4 overflow-hidden relative bg-gray-100 dark:bg-gray-800">
@@ -164,3 +172,21 @@ const { projects } = Astro.props;
     );
   })}
 </div>
+
+<script>
+  // 技術スタックページから /production?skill=Go の形で来たときに、その技術の作品だけを残す
+  const skill = new URLSearchParams(location.search).get("skill");
+  const filter = document.querySelector<HTMLElement>("[data-production-filter]");
+  const status = filter?.querySelector("[role=status]");
+  if (skill && filter && status) {
+    let count = 0;
+    for (const card of document.querySelectorAll<HTMLElement>("[data-production-skills]")) {
+      const skills: string[] = JSON.parse(card.dataset.productionSkills ?? "[]");
+      const matches = skills.some((name) => name.toLowerCase() === skill.toLowerCase());
+      card.classList.toggle("hidden", !matches);
+      if (matches) count += 1;
+    }
+    filter.hidden = false;
+    status.textContent = `「${skill}」を使った作品（${count}件）`;
+  }
+</script>
