@@ -14,18 +14,16 @@ const { source, size = 20 } = Astro.props;
 const icon = SOURCE_ICONS[source];
 ---
 
-{
-  icon && (
-    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white border border-gray-200 dark:border-gray-600 shadow-sm overflow-hidden shrink-0">
-      <img
-        src={icon.src}
-        alt=""
-        width={size}
-        height={size}
-        loading="lazy"
-        decoding="async"
-        class="object-contain"
-      />
-    </span>
-  )
-}
+{icon && (
+  <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white border border-gray-200 dark:border-gray-600 shadow-sm overflow-hidden shrink-0">
+    <img
+      src={icon.src}
+      alt=""
+      width={size}
+      height={size}
+      loading="lazy"
+      decoding="async"
+      class="object-contain"
+    />
+  </span>
+)}

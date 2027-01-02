@@ -15,9 +15,7 @@ const navigationItems = [
 const pathname = Astro.url.pathname;
 ---
 
-<header
-  class="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-200 dark:bg-gray-900/80 dark:border-gray-700"
->
+<header class="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-200 dark:bg-gray-900/80 dark:border-gray-700">
   <div class="max-w-7xl mx-auto h-16 md:h-20">
     <div class="flex items-center justify-between h-full px-4 md:px-6">
       <!-- ロゴ・ブランド名 -->
@@ -39,24 +37,22 @@ const pathname = Astro.url.pathname;
 
       <!-- デスクトップナビゲーション -->
       <nav class="hidden md:flex items-center space-x-1" aria-label="メインナビゲーション">
-        {
-          navigationItems.map((item) => {
-            const Icon = item.icon;
-            const active = isActiveRoute(pathname, item.path);
-            return (
-              <Button
-                href={item.path}
-                variant={active ? "default" : "ghost"}
-                size="sm"
-                class="h-9 flex items-center space-x-2"
-                aria-current={active ? "page" : undefined}
-              >
-                <Icon class="w-4 h-4" />
-                <span>{item.name}</span>
-              </Button>
-            );
-          })
-        }
+        {navigationItems.map((item) => {
+          const Icon = item.icon;
+          const active = isActiveRoute(pathname, item.path);
+          return (
+            <Button
+              href={item.path}
+              variant={active ? "default" : "ghost"}
+              size="sm"
+              class="h-9 flex items-center space-x-2"
+              aria-current={active ? "page" : undefined}
+            >
+              <Icon class="w-4 h-4" />
+              <span>{item.name}</span>
+            </Button>
+          );
+        })}
       </nav>
 
       <!-- モバイルメニューボタン -->
@@ -80,25 +76,23 @@ const pathname = Astro.url.pathname;
       class="hidden md:hidden bg-white/95 dark:bg-gray-900/95 backdrop-blur-md border-t border-gray-200 dark:border-gray-700"
     >
       <nav class="flex flex-col p-4 space-y-2" aria-label="モバイルナビゲーション">
-        {
-          navigationItems.map((item) => {
-            const Icon = item.icon;
-            const active = isActiveRoute(pathname, item.path);
-            return (
-              <Button
-                href={item.path}
-                variant={active ? "default" : "ghost"}
-                size="default"
-                class="justify-start h-12 flex items-center space-x-3"
-                data-mobile-nav-link
-                aria-current={active ? "page" : undefined}
-              >
-                <Icon class="w-5 h-5" />
-                <span>{item.name}</span>
-              </Button>
-            );
-          })
-        }
+        {navigationItems.map((item) => {
+          const Icon = item.icon;
+          const active = isActiveRoute(pathname, item.path);
+          return (
+            <Button
+              href={item.path}
+              variant={active ? "default" : "ghost"}
+              size="default"
+              class="justify-start h-12 flex items-center space-x-3"
+              data-mobile-nav-link
+              aria-current={active ? "page" : undefined}
+            >
+              <Icon class="w-5 h-5" />
+              <span>{item.name}</span>
+            </Button>
+          );
+        })}
       </nav>
     </div>
   </div>
